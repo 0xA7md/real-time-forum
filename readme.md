@@ -193,6 +193,7 @@ Found a bug or have a suggestion? [Submit an issue](https://learn.reboot01.com/g
 ## 👥 Authors
 
 - Your Name - [@ahhusain](https://learn.reboot01.com/git/ahhusain)
+- [@abalhamed](https://learn.reboot01.com/git/abalhamed)
 
 ## 🙏 Acknowledgments
 
