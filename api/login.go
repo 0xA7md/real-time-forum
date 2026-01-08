@@ -1,0 +1,51 @@
+package api
+
+import (
+	"encoding/json"
+	"net/http"
+	"real-time-forum/db"
+
+)
+
+type LoginInput struct {
+	Identifier string `json:"identifier"` // nickname or email
+	Password   string `json:"password"`
+}
+
+func Login(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var input LoginInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		http.Error(w, "Bad request", http.StatusBadRequest)
+		return
+	}
+
+	// Validate user
+	if err := db.CheckUser(input.Identifier, input.Password); err != nil {
+		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		return
+	}
+
+	// Delete old sessions (optional but good)
+	db.DeletePastSessions(input.Identifier)
+
+	// Create new session
+	sessionCookie, err := db.AddSession(input.Identifier)
+	if err != nil {
+		http.Error(w, "Server error ", http.StatusInternalServerError)
+		return
+	}
+
+	// Set cookie
+	http.SetCookie(w, &sessionCookie)
+
+	// Success
+	w.WriteHeader(http.StatusOK)
+}
+
+
+
