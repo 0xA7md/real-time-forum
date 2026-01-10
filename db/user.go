@@ -1,4 +1,3 @@
-
 package db
 
 import (
@@ -9,10 +8,10 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func AddUser(username, email, password, firstName, lastName string) error {
+func AddUser(nickname, email, password string, age int, gender, firstName, lastName string) error {
 
-	if username == "" || email == "" || password == "" {
-		return errors.New("username, email, and password are required")
+	if nickname == "" || email == "" || password == "" {
+		return errors.New("nickname, email, and password are required")
 	}
 
 
@@ -23,9 +22,9 @@ func AddUser(username, email, password, firstName, lastName string) error {
 	}
 
 	_, err = DB.Exec(`
-		INSERT INTO users (User_Name, Password, Email, First_Name, Last_Name)
-		VALUES (?, ?, ?, ?, ?)
-	`, username, hashedPassword, email, firstName, lastName)
+		INSERT INTO users (nickname, email, password, age, gender, first_name, last_name)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
+	`, nickname, email, hashedPassword, age, gender, firstName, lastName)
 	if err != nil {
 		log.Println("insert user error:", err)
 		return errors.New("failed to create user")
@@ -71,5 +70,18 @@ func GetUserID(r *http.Request) (int, error) {
 	} else {
 		return -1, errors.New("invalid session")
 	}
+}
+
+// GetNicknameByIdentifier retrieves the nickname for a user by email or nickname
+func GetNicknameByIdentifier(identifier string) (string, error) {
+	var nickname string
+	err := DB.QueryRow(
+		"SELECT nickname FROM users WHERE email = ? OR nickname = ?",
+		identifier, identifier,
+	).Scan(&nickname)
+	if err != nil {
+		return "", errors.New("user not found")
+	}
+	return nickname, nil
 }
 

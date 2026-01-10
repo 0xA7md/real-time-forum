@@ -6,7 +6,6 @@ import (
 	"net/http"
 
 	"real-time-forum/db"
-	"golang.org/x/crypto/bcrypt"
 )
 
 func Register(w http.ResponseWriter, r *http.Request) {
@@ -32,13 +31,10 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	hash, _ := bcrypt.GenerateFromPassword([]byte(input.Password), 12)
-
-	_, err := db.DB.Exec(
-		"INSERT INTO users(nickname, email, password, age, gender, first_name, last_name) VALUES(?,?,?,?,?,?,?)",
+	err := db.AddUser(
 		input.Nickname,
 		input.Email,
-		hash,
+		input.Password,
 		input.Age,
 		input.Gender,
 		input.FirstName,

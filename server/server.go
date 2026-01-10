@@ -20,6 +20,13 @@ func Server() {
     http.Handle("/style.css", http.FileServer(http.Dir(".")))
 	http.HandleFunc("/api/register", api.Register)
     http.HandleFunc("/api/login", api.Login)
+    http.HandleFunc("/api/logout", api.Logout)
+    http.HandleFunc("/api/user-check", api.UserCheck)
+    http.HandleFunc("/api/posts", api.CreatePost)
+    http.HandleFunc("/api/posts/get", api.GetPosts)
+    http.HandleFunc("/api/session", api.SessionStatus)
+    http.HandleFunc("/api/react", api.ReactToPost)
+    http.HandleFunc("/ws", api.WS)
 
     // SPA handler for all other routes
     http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -34,8 +41,8 @@ func Server() {
         http.FileServer(http.Dir("./")).ServeHTTP(w, r)
     })
 
-    log.Println("Server running at http://localhost:8080")
-    log.Fatal(http.ListenAndServe(":8080", nil))
+    log.Println("Server running at http://localhost:8081")
+    log.Fatal(http.ListenAndServe(":8081", nil))
 }
 
 func startsWith(s, prefix string) bool {

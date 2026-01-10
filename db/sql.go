@@ -49,12 +49,31 @@ func createTables() {
 	Expires_At DATETIME,
 	FOREIGN KEY (User_ID) REFERENCES users(User_ID)
 );
-
+	CREATE TABLE IF NOT EXISTS posts (
+	Post_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+	User_ID INTEGER NOT NULL,
+	title TEXT NOT NULL,
+	content TEXT NOT NULL,
+	category TEXT,
+	Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+	Updated_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+	FOREIGN KEY (User_ID) REFERENCES users(User_ID)
+);
+	CREATE TABLE IF NOT EXISTS post_reactions (
+		Reaction_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+		User_ID INTEGER NOT NULL,
+		Post_ID INTEGER NOT NULL,
+		reaction INTEGER NOT NULL,
+		Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE(User_ID, Post_ID),
+		FOREIGN KEY (User_ID) REFERENCES users(User_ID),
+		FOREIGN KEY (Post_ID) REFERENCES posts(Post_ID)
+	);
 	`
 	_, err := DB.Exec(query)
 	if err != nil {
-		log.Println("Error creating users table:", err)
+		log.Println("Error creating tables:", err)
 	} else {
-		log.Println("Users table created or already exists")
+		log.Println("Tables created or already exist")
 	}
 }

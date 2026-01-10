@@ -5,15 +5,24 @@
     <title>Real-Time Forum</title>
     <link rel="stylesheet" href="style.css">
     <script defer src="js/spa.js"></script>
-<script defer src="js/register.js"></script>
-<script defer src="js/login.js"></script></head>
+    <script defer src="js/register.js"></script>
+    <script defer src="js/login.js"></script>
+    <script defer src="js/home.js"></script>
+    <script defer src="js/post.js"></script>
+    <script defer src="js/reactions.js"></script>
+</head>
+
 <body>
     <div class="container">
         <header>
             <div class="logo">Real‑Time Forum</div>
             <div class="auth-buttons">
-                <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;">Login</a>
-                <a href="/" class="login-btn" onclick="navigate('/', 'register-page'); return false;">Register</a>
+                <span id="current-user" class="current-user" style="display:none;">
+                    Logged in as <strong id="user-nickname"></strong>
+                </span>
+                <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;" id="login-link">Login</a>
+                <a href="/" class="login-btn" onclick="navigate('/', 'register-page'); return false;" id="register-link">Register</a>
+                <button id="logout-btn" class="logout-btn" style="display:none;">Logout</button>
             </div>
         </header>
 
@@ -97,6 +106,64 @@
                 </form>
                 <p id="login-error"></p>
             </div>
+        </div>
+
+        <div id="newpost-page" class="newpost-page" style="display:none;">
+            <div class="newpost-header-section">
+                <div class="newpost-badge">Create</div>
+                <h2 class="newpost-page-title">Share Your Thoughts</h2>
+                <p class="newpost-subtitle">Start a new discussion</p>
+            </div>
+
+            <div class="newpost-form-card">
+                <form id="newpost-form" class="newpost-form">
+                    <div>
+                        <label for="post-title" class="form-label">Post Title</label>
+                        <input type="text" id="post-title" class="form-input" placeholder="What's your post about?" required>
+                    </div>
+
+                    <div>
+                        <label for="post-content" class="form-label">Content</label>
+                        <textarea id="post-content" class="form-input post-textarea" placeholder="Share your thoughts, ideas, or questions..." rows="8" required></textarea>
+                    </div>
+
+                    <div>
+                        <label for="post-category" class="form-label">Category</label>
+                        <select id="post-category" class="form-input" required>
+                            <option value="">Select a category</option>
+                            <option value="general">General Discussion</option>
+                            <option value="technology">Technology</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="sports">Sports</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="newpost-submit-btn">Post</button>
+                </form>
+                <p id="newpost-error" class="error-message"></p>
+                <p id="newpost-success" class="success-message"></p>
+            </div>
+        </div>
+
+        <div id="home-page" class="home-page" style="display:none;">
+            <div class="home-header-section">
+                <div class="home-badge">Community</div>
+                <h2 class="home-page-title">Recent Discussions</h2>
+                <p class="home-subtitle">Join the conversation</p>
+                <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;">+ Create Post</a>
+            </div>
+
+            <div id="posts-container" class="posts-container">
+                <!-- Posts will be loaded here -->
+            </div>
+
+            <div id="posts-loading" class="loading-spinner" style="display:none;">
+                <p>Loading posts...</p>
+            </div>
+
+            <div id="posts-error" class="error-message"></div>
         </div>
     </div>
 </body>
