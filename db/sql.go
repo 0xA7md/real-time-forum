@@ -48,7 +48,7 @@ func createTables() {
 	Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
 	Expires_At DATETIME,
 	FOREIGN KEY (User_ID) REFERENCES users(User_ID)
-);
+	);
 	CREATE TABLE IF NOT EXISTS posts (
 	Post_ID INTEGER PRIMARY KEY AUTOINCREMENT,
 	User_ID INTEGER NOT NULL,
@@ -58,7 +58,7 @@ func createTables() {
 	Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
 	Updated_At DATETIME DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (User_ID) REFERENCES users(User_ID)
-);
+	);
 	CREATE TABLE IF NOT EXISTS post_reactions (
 		Reaction_ID INTEGER PRIMARY KEY AUTOINCREMENT,
 		User_ID INTEGER NOT NULL,
@@ -69,6 +69,29 @@ func createTables() {
 		FOREIGN KEY (User_ID) REFERENCES users(User_ID),
 		FOREIGN KEY (Post_ID) REFERENCES posts(Post_ID)
 	);
+	CREATE TABLE IF NOT EXISTS comments (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		post_id INTEGER NOT NULL,
+		user_id INTEGER NOT NULL,
+		content TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+		FOREIGN KEY (post_id) REFERENCES posts(Post_ID),
+		FOREIGN KEY (user_id) REFERENCES users(User_ID)
+	);
+	CREATE INDEX IF NOT EXISTS idx_comments_post_id_created_at ON comments(post_id, created_at);
+
+	-- Per-comment reactions
+	CREATE TABLE IF NOT EXISTS comment_reactions (
+		Reaction_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+		User_ID INTEGER NOT NULL,
+		Comment_ID INTEGER NOT NULL,
+		reaction INTEGER NOT NULL,
+		Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE(User_ID, Comment_ID),
+		FOREIGN KEY (User_ID) REFERENCES users(User_ID),
+		FOREIGN KEY (Comment_ID) REFERENCES comments(id)
+	);
+	CREATE INDEX IF NOT EXISTS idx_comment_reactions_comment_id ON comment_reactions(Comment_ID);
 	`
 	_, err := DB.Exec(query)
 	if err != nil {

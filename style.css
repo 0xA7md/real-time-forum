@@ -2375,6 +2375,11 @@ header::before {
     font-size: 14px;
 }
 
+/* Per-post comments section */
+[data-comments-wrap] {
+    padding-top: 10px;
+}
+
 /* Mobile Responsiveness */
 @media (max-width: 1024px) {
     .main-content,

@@ -1,0 +1,180 @@
+// filepath: /Users/ahmad/Desktop/real-time-forum/js/comments.js
+// Per-post comments UI (toggle, load, and submit)
+
+(function () {
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function closeAllCommentsExcept(postIdToKeep) {
+        document.querySelectorAll('.post-card[data-post-id]').forEach((card) => {
+            const pid = card.getAttribute('data-post-id');
+            if (postIdToKeep && pid === String(postIdToKeep)) return;
+
+            const wrap = card.querySelector('[data-comments-wrap]');
+            if (wrap) wrap.style.display = 'none';
+        });
+    }
+
+    window.ensureCommentsUI = function ensureCommentsUI(postDiv, postId) {
+        let wrap = postDiv.querySelector('[data-comments-wrap]');
+        if (wrap) return wrap;
+
+        wrap = document.createElement('div');
+        wrap.setAttribute('data-comments-wrap', '1');
+        wrap.style.marginTop = '12px';
+        wrap.style.display = 'none';
+
+        wrap.innerHTML = `
+            <div data-comments-list style="display:flex; flex-direction:column; gap:8px; margin: 10px 0;"></div>
+            <form data-comment-form style="display:flex; gap:8px; align-items:center;">
+                <input data-comment-input class="form-input" type="text" placeholder="Write a comment..." required />
+                <button type="submit" class="reaction-btn">Comment</button>
+            </form>
+            <div data-comments-error class="error-message"></div>
+        `;
+
+        const form = wrap.querySelector('[data-comment-form]');
+        const input = wrap.querySelector('[data-comment-input]');
+        const errorEl = wrap.querySelector('[data-comments-error]');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorEl.textContent = '';
+
+            const content = (input.value || '').trim();
+            if (!content) return;
+
+            try {
+                const res = await fetch('/api/comments', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ post_id: Number(postId), content })
+                });
+
+                if (!res.ok) {
+                    errorEl.textContent = await res.text();
+                    return;
+                }
+
+                const created = await res.json();
+                appendCommentToList(wrap.querySelector('[data-comments-list]'), created);
+                input.value = '';
+            } catch (err) {
+                console.error('Comment submit error:', err);
+                errorEl.textContent = 'Failed to submit comment. Please try again.';
+            }
+        });
+
+        postDiv.appendChild(wrap);
+        return wrap;
+    }
+
+    function appendCommentToList(listEl, c) {
+        const row = document.createElement('div');
+        row.style.padding = '10px 12px';
+        row.style.border = '1px solid rgba(255, 255, 255, 0.08)';
+        row.style.borderRadius = '12px';
+        row.style.background = 'rgba(255, 255, 255, 0.02)';
+
+        const commentId = c.id ?? c.ID;
+        const likes = c.likes ?? c.Likes ?? 0;
+        const dislikes = c.dislikes ?? c.Dislikes ?? 0;
+
+        const createdAt = c.created_at || c.createdAt;
+        const dateStr = createdAt ? new Date(createdAt).toLocaleString() : '';
+
+        row.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <div style="font-size:12px; color: rgba(255,255,255,0.65);">${escapeHtml(dateStr)}</div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="like">Like (<span data-comment-reaction-count="likes">${likes}</span>)</button>
+                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="dislike">Dislike (<span data-comment-reaction-count="dislikes">${dislikes}</span>)</button>
+                </div>
+            </div>
+            <div style="white-space: pre-wrap; word-break: break-word; margin-top:8px;">${escapeHtml(c.content || c.Content || '')}</div>
+        `;
+
+        // Wire handlers
+        row.querySelectorAll('[data-comment-reaction-btn]').forEach((btn) => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const cid = btn.getAttribute('data-comment-id');
+                const reactionStr = btn.getAttribute('data-reaction');
+                const reaction = reactionStr === 'like' ? 1 : -1;
+
+                try {
+                    const res = await fetch('/api/comments?action=react', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ commentId: Number(cid), reaction })
+                    });
+
+                    if (!res.ok) {
+                        console.warn('Comment reaction failed:', await res.text());
+                        return;
+                    }
+
+                    const data = await res.json();
+                    const likesEl = row.querySelector('[data-comment-reaction-count="likes"]');
+                    const dislikesEl = row.querySelector('[data-comment-reaction-count="dislikes"]');
+                    if (likesEl) likesEl.textContent = String(data.likes ?? 0);
+                    if (dislikesEl) dislikesEl.textContent = String(data.dislikes ?? 0);
+                } catch (err) {
+                    console.error('Comment reaction error:', err);
+                }
+            });
+        });
+
+        listEl.appendChild(row);
+    }
+
+    async function loadCommentsForPost(postDiv, postId) {
+        const wrap = window.ensureCommentsUI(postDiv, postId);
+        const listEl = wrap.querySelector('[data-comments-list]');
+        const errorEl = wrap.querySelector('[data-comments-error]');
+
+        listEl.innerHTML = '';
+        errorEl.textContent = '';
+
+        try {
+            const res = await fetch(`/api/comments?post_id=${encodeURIComponent(postId)}`, { method: 'GET' });
+            if (!res.ok) {
+                errorEl.textContent = await res.text();
+                return;
+            }
+
+            const comments = await res.json();
+            if (!comments || comments.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.color = 'rgba(255,255,255,0.65)';
+                empty.style.fontSize = '13px';
+                empty.textContent = 'No comments yet.';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            comments.forEach(c => appendCommentToList(listEl, c));
+        } catch (err) {
+            console.error('Load comments error:', err);
+            errorEl.textContent = 'Failed to load comments. Please try again.';
+        }
+    }
+
+    window.toggleCommentsForPost = async function toggleCommentsForPost(postDiv, postId) {
+        closeAllCommentsExcept(postId);
+
+        const wrap = window.ensureCommentsUI(postDiv, postId);
+        const isOpen = wrap.style.display !== 'none';
+        wrap.style.display = isOpen ? 'none' : 'block';
+
+        if (!isOpen) {
+            await loadCommentsForPost(postDiv, postId);
+        }
+    }
+})();

@@ -3,48 +3,47 @@ package server
 import (
 	"log"
 	"net/http"
-	
-	"real-time-forum/api"
-	
 
+	"real-time-forum/api"
 )
 
 func spaHandler(w http.ResponseWriter, r *http.Request) {
-    // Serve index.html for any non-API, non-static route
-    http.ServeFile(w, r, "index.html")
+	// Serve index.html for any non-API, non-static route
+	http.ServeFile(w, r, "index.html")
 }
 
 func Server() {
-    // Serve static files (including style.css and js)
-    http.Handle("/js/", http.StripPrefix("/js/", http.FileServer(http.Dir("js"))))
-    http.Handle("/style.css", http.FileServer(http.Dir(".")))
+	// Serve static files (including style.css and js)
+	http.Handle("/js/", http.StripPrefix("/js/", http.FileServer(http.Dir("js"))))
+	http.Handle("/style.css", http.FileServer(http.Dir(".")))
 	http.HandleFunc("/api/register", api.Register)
-    http.HandleFunc("/api/login", api.Login)
-    http.HandleFunc("/api/logout", api.Logout)
-    http.HandleFunc("/api/user-check", api.UserCheck)
-    http.HandleFunc("/api/posts", api.CreatePost)
-    http.HandleFunc("/api/posts/get", api.GetPosts)
-    http.HandleFunc("/api/session", api.SessionStatus)
-    http.HandleFunc("/api/react", api.ReactToPost)
-    http.HandleFunc("/ws", api.WS)
+	http.HandleFunc("/api/login", api.Login)
+	http.HandleFunc("/api/logout", api.Logout)
+	http.HandleFunc("/api/user-check", api.UserCheck)
+	http.HandleFunc("/api/posts", api.CreatePost)
+	http.HandleFunc("/api/posts/get", api.GetPosts)
+	http.HandleFunc("/api/session", api.SessionStatus)
+	http.HandleFunc("/api/react", api.ReactToPost)
+	http.HandleFunc("/api/comments", api.Comments)
+	http.HandleFunc("/ws", api.WS)
 
-    // SPA handler for all other routes
-    http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-        // Only serve index.html for GET requests that are not static files or API
-        if r.Method == http.MethodGet &&
-            r.URL.Path != "/style.css" &&
-            !startsWith(r.URL.Path, "/js/") &&
-            !startsWith(r.URL.Path, "/api/") {
-            spaHandler(w, r)
-            return
-        }
-        http.FileServer(http.Dir("./")).ServeHTTP(w, r)
-    })
+	// SPA handler for all other routes
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// Only serve index.html for GET requests that are not static files or API
+		if r.Method == http.MethodGet &&
+			r.URL.Path != "/style.css" &&
+			!startsWith(r.URL.Path, "/js/") &&
+			!startsWith(r.URL.Path, "/api/") {
+			spaHandler(w, r)
+			return
+		}
+		http.FileServer(http.Dir("./")).ServeHTTP(w, r)
+	})
 
-    log.Println("Server running at http://localhost:8081")
-    log.Fatal(http.ListenAndServe(":8081", nil))
+	log.Println("Server running at http://localhost:8081")
+	log.Fatal(http.ListenAndServe(":8081", nil))
 }
 
 func startsWith(s, prefix string) bool {
-    return len(s) >= len(prefix) && s[:len(prefix)] == prefix
+	return len(s) >= len(prefix) && s[:len(prefix)] == prefix
 }

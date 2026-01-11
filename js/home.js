@@ -115,17 +115,34 @@ window.createPostElement = function createPostElement(post) {
             <div class="post-reactions">
                 <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="like">Like (<span data-reaction-count="likes">${likes}</span>)</button>
                 <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="dislike">Dislike (<span data-reaction-count="dislikes">${dislikes}</span>)</button>
+                <button class="reaction-btn" type="button" data-comments-toggle data-post-id="${postId}">Comments</button>
             </div>
         </div>
     `;
+
+    // Comments toggle button
+    const commentsBtn = postDiv.querySelector('[data-comments-toggle]');
+    if (commentsBtn) {
+        commentsBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof window.toggleCommentsForPost === 'function') {
+                await window.toggleCommentsForPost(postDiv, postId);
+            }
+        });
+    }
 
     if (typeof window.attachReactionHandlers === 'function') {
         window.attachReactionHandlers(postDiv);
     }
 
-    // Ensure websocket is connected once home is rendering posts.
     if (typeof window.initReactionsSocket === 'function') {
         window.initReactionsSocket();
+    }
+
+    // Ensure comments UI exists (starts collapsed)
+    if (typeof window.ensureCommentsUI === 'function') {
+        window.ensureCommentsUI(postDiv, postId);
     }
 
     return postDiv;
