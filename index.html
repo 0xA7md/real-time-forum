@@ -16,16 +16,56 @@
 <body>
     <div class="container">
         <header>
-            <div class="logo">Real‑Time Forum</div>
+            <div class="logo" id="app-logo" role="button" tabindex="0" aria-label="Go to main page">Real‑Time Forum</div>
             <div class="auth-buttons">
                 <span id="current-user" class="current-user" style="display:none;">
                     Logged in as <strong id="user-nickname"></strong>
                 </span>
                 <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;" id="login-link">Login</a>
-                <a href="/" class="login-btn" onclick="navigate('/', 'register-page'); return false;" id="register-link">Register</a>
+                <a href="/register" class="login-btn" onclick="navigate('/register', 'register-page'); return false;" id="register-link">Register</a>
                 <button id="logout-btn" class="logout-btn" style="display:none;">Logout</button>
             </div>
         </header>
+
+        <div id="landing-page" class="main-content" style="display:none;">
+            <div class="hero-section">
+                <div class="hero-badge">Welcome</div>
+                <h1>Real‑Time Forum</h1>
+                <p class="hero-subtitle">Log in or create an account to view posts and join the conversation.</p>
+
+                <div class="cta-group">
+                    <a href="/login" class="cta-primary" onclick="navigate('/login','login-page'); return false;">Login</a>
+                    <a href="/register" class="cta-secondary" onclick="navigate('/register', 'register-page'); return false;">Create account</a>
+                </div>
+            </div>
+
+            <div class="features-panel">
+                <div class="features-header">What you can do</div>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">📝</div>
+                        <div class="feature-content">
+                            <h4>Create posts</h4>
+                            <p>Start discussions with your community.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💬</div>
+                        <div class="feature-content">
+                            <h4>Comment & react</h4>
+                            <p>Share feedback with likes/dislikes.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-content">
+                            <h4>Real-time updates</h4>
+                            <p>See reactions update live.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div id="register-page" class="register-content">    
             <div class="register-form-container">

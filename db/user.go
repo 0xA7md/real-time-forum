@@ -8,12 +8,22 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
+type User struct {
+	User_ID   int
+	Nickname  string
+	Email     string
+	Password  string
+	Age       int
+	Gender    string
+	FirstName string
+	LastName  string
+}
+
 func AddUser(nickname, email, password string, age int, gender, firstName, lastName string) error {
 
 	if nickname == "" || email == "" || password == "" {
 		return errors.New("nickname, email, and password are required")
 	}
-
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
@@ -32,6 +42,7 @@ func AddUser(nickname, email, password string, age int, gender, firstName, lastN
 
 	return nil
 }
+
 func CheckUser(identifier, password string) error {
 	var hashedPassword []byte
 
@@ -84,4 +95,3 @@ func GetNicknameByIdentifier(identifier string) (string, error) {
 	}
 	return nickname, nil
 }
-

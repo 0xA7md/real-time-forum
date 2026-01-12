@@ -64,6 +64,19 @@ async function route() {
     // Debug (remove later if you want)
     console.log('Routing to:', path);
 
+    if (path === '/') {
+        const ok = await isAuthenticated();
+        showPage(ok ? 'home-page' : 'landing-page');
+        updateAuthUI();
+        return;
+    }
+
+    if (path === '/register') {
+        showPage('register-page');
+        updateAuthUI();
+        return;
+    }
+
     if (path === '/login') {
         showPage('login-page');
         updateAuthUI();
@@ -84,7 +97,7 @@ async function route() {
         return;
     }
 
-    showPage('register-page');
+    showPage('landing-page');
     updateAuthUI();
 }
 
@@ -98,6 +111,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update UI on page load
     updateAuthUI();
+
+    // Attach handlers to logo
+    const logo = document.getElementById('app-logo');
+    if (logo) {
+        const goHome = async () => {
+            const ok = await isAuthenticated();
+            if (ok) navigate('/home', 'home-page');
+            else navigate('/', 'landing-page');
+        };
+        logo.addEventListener('click', goHome);
+        logo.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                goHome();
+            }
+        });
+    }
 
     // Initial routing
     route();
