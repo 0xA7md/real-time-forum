@@ -9,14 +9,9 @@
         return div.innerHTML;
     }
 
-    function closeAllCommentsExcept(postIdToKeep) {
-        document.querySelectorAll('.post-card[data-post-id]').forEach((card) => {
-            const pid = card.getAttribute('data-post-id');
-            if (postIdToKeep && pid === String(postIdToKeep)) return;
-
-            const wrap = card.querySelector('[data-comments-wrap]');
-            if (wrap) wrap.style.display = 'none';
-        });
+    // With comments shown only in the modal, we no longer need to close other posts' comments.
+    function closeAllCommentsExcept(_postIdToKeep) {
+        return;
     }
 
     window.ensureCommentsUI = function ensureCommentsUI(postDiv, postId) {
@@ -28,13 +23,21 @@
         wrap.style.marginTop = '12px';
         wrap.style.display = 'none';
 
+        // Input bar is ABOVE the list (modal-first UX)
         wrap.innerHTML = `
-            <div data-comments-list style="display:flex; flex-direction:column; gap:8px; margin: 10px 0;"></div>
-            <form data-comment-form style="display:flex; gap:8px; align-items:center;">
-                <input data-comment-input class="form-input" type="text" placeholder="Write a comment..." required />
-                <button type="submit" class="reaction-btn">Comment</button>
+            <div data-comments-header style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin: 4px 0 10px;">
+                <div style="font-weight:800;" data-comments-title>Comments (<span data-comments-count>0</span>)</div>
+            </div>
+            <form data-comment-form class="comment-input-bar">
+                <input data-comment-input class="comment-input" type="text" placeholder="Write a comment..." required />
+                <button type="submit" class="comment-submit">Post</button>
             </form>
             <div data-comments-error class="error-message"></div>
+            <div data-comments-list class="comments-list"></div>
+            <div data-comments-actions style="margin-top:10px; display:none; gap:10px;">
+                <button type="button" class="reaction-btn" data-comments-show-all>Show all comments</button>
+                <button type="button" class="reaction-btn" data-comments-show-less style="display:none;">Show less</button>
+            </div>
         `;
 
         const form = wrap.querySelector('[data-comment-form]');
@@ -61,8 +64,11 @@
                 }
 
                 const created = await res.json();
-                appendCommentToList(wrap.querySelector('[data-comments-list]'), created);
+                // Re-load so the "top 3" logic remains consistent
                 input.value = '';
+                if (typeof window.loadCommentsForPost === 'function') {
+                    await window.loadCommentsForPost(postDiv, postId);
+                }
             } catch (err) {
                 console.error('Comment submit error:', err);
                 errorEl.textContent = 'Failed to submit comment. Please try again.';
@@ -134,13 +140,18 @@
         listEl.appendChild(row);
     }
 
-    async function loadCommentsForPost(postDiv, postId) {
+    async function loadCommentsForPost(postDiv, postId, opts) {
         const wrap = window.ensureCommentsUI(postDiv, postId);
         const listEl = wrap.querySelector('[data-comments-list]');
         const errorEl = wrap.querySelector('[data-comments-error]');
+        const actionsEl = wrap.querySelector('[data-comments-actions]');
+        const showAllBtn = wrap.querySelector('[data-comments-show-all]');
+        const showLessBtn = wrap.querySelector('[data-comments-show-less]');
+        const countEl = wrap.querySelector('[data-comments-count]');
 
         listEl.innerHTML = '';
         errorEl.textContent = '';
+        if (actionsEl) actionsEl.style.display = 'none';
 
         try {
             const res = await fetch(`/api/comments?post_id=${encodeURIComponent(postId)}`, { method: 'GET' });
@@ -150,7 +161,10 @@
             }
 
             const comments = await res.json();
-            if (!comments || comments.length === 0) {
+            const total = Array.isArray(comments) ? comments.length : 0;
+            if (countEl) countEl.textContent = String(total);
+
+            if (!comments || total === 0) {
                 const empty = document.createElement('div');
                 empty.style.color = 'rgba(255,255,255,0.65)';
                 empty.style.fontSize = '13px';
@@ -159,14 +173,45 @@
                 return;
             }
 
-            comments.forEach(c => appendCommentToList(listEl, c));
+            const showAll = !!(opts && opts.showAll);
+            const toRender = showAll ? comments : comments.slice(Math.max(total - 3, 0));
+
+            toRender.forEach(c => appendCommentToList(listEl, c));
+
+            if (actionsEl && showAllBtn && showLessBtn) {
+                if (!showAll && total > 3) {
+                    actionsEl.style.display = 'flex';
+                    showAllBtn.style.display = 'inline-flex';
+                    showLessBtn.style.display = 'none';
+                    showAllBtn.onclick = async (e) => {
+                        e.preventDefault();
+                        await loadCommentsForPost(postDiv, postId, { showAll: true });
+                    };
+                } else if (showAll && total > 3) {
+                    actionsEl.style.display = 'flex';
+                    showAllBtn.style.display = 'none';
+                    showLessBtn.style.display = 'inline-flex';
+                    showLessBtn.onclick = async (e) => {
+                        e.preventDefault();
+                        await loadCommentsForPost(postDiv, postId, { showAll: false });
+                    };
+                } else {
+                    actionsEl.style.display = 'none';
+                }
+            }
         } catch (err) {
             console.error('Load comments error:', err);
             errorEl.textContent = 'Failed to load comments. Please try again.';
         }
     }
 
+    // Expose a direct loader for the modal
+    window.loadCommentsForPost = async function loadCommentsForPostPublic(postDiv, postId, opts) {
+        await loadCommentsForPost(postDiv, postId, opts);
+    }
+
     window.toggleCommentsForPost = async function toggleCommentsForPost(postDiv, postId) {
+        // Kept for compatibility, but modal uses loadCommentsForPost directly.
         closeAllCommentsExcept(postId);
 
         const wrap = window.ensureCommentsUI(postDiv, postId);
@@ -175,6 +220,17 @@
 
         if (!isOpen) {
             await loadCommentsForPost(postDiv, postId);
+        }
+    }
+
+    window.getCommentsCountForPost = async function getCommentsCountForPost(postId) {
+        try {
+            const res = await fetch(`/api/comments?post_id=${encodeURIComponent(postId)}`, { method: 'GET' });
+            if (!res.ok) return 0;
+            const comments = await res.json();
+            return Array.isArray(comments) ? comments.length : 0;
+        } catch {
+            return 0;
         }
     }
 })();

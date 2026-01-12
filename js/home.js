@@ -70,9 +70,20 @@ async function loadPosts() {
         }
 
         // Display posts
-        posts.forEach(post => {
+        posts.forEach(async (post) => {
             const postElement = createPostElement(post);
             postsContainer.appendChild(postElement);
+
+            // If backend doesn't provide a count, compute it client-side (best-effort)
+            const postId = post.PostID ?? post.PostId ?? post.postId;
+            const countSpan = postElement.querySelector('[data-comment-count]');
+            const provided = post.CommentsCount ?? post.commentsCount ?? post.comments_count ?? post.commentCount;
+            if (countSpan && (provided === undefined || provided === null)) {
+                if (typeof window.getCommentsCountForPost === 'function') {
+                    const c = await window.getCommentsCountForPost(postId);
+                    countSpan.textContent = String(c);
+                }
+            }
         });
     } catch (error) {
         console.error('Error loading posts:', error);
@@ -89,6 +100,7 @@ window.createPostElement = function createPostElement(post) {
     const postId = post.PostID ?? post.PostId ?? post.postId;
     const likes = post.Likes ?? post.likes ?? 0;
     const dislikes = post.Dislikes ?? post.dislikes ?? 0;
+    const commentsCount = post.CommentsCount ?? post.commentsCount ?? post.comments_count ?? post.commentCount;
 
     const formattedDate = new Date(post.CreatedAt).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -115,22 +127,29 @@ window.createPostElement = function createPostElement(post) {
             <div class="post-reactions">
                 <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="like">Like (<span data-reaction-count="likes">${likes}</span>)</button>
                 <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="dislike">Dislike (<span data-reaction-count="dislikes">${dislikes}</span>)</button>
-                <button class="reaction-btn" type="button" data-comments-toggle data-post-id="${postId}">Comments</button>
+                <button class="reaction-btn" type="button" data-focus-post>Comments (<span data-comment-count>${commentsCount ?? 0}</span>)</button>
             </div>
         </div>
     `;
 
-    // Comments toggle button
-    const commentsBtn = postDiv.querySelector('[data-comments-toggle]');
-    if (commentsBtn) {
-        commentsBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof window.toggleCommentsForPost === 'function') {
-                await window.toggleCommentsForPost(postDiv, postId);
-            }
-        });
-    }
+    // Open focused modal when clicking the post card (but not when clicking buttons/inputs)
+    postDiv.addEventListener('click', async (e) => {
+        if (e.target && (e.target.closest('button') || e.target.closest('a') || e.target.closest('form') || e.target.closest('input') || e.target.closest('textarea') || e.target.closest('select'))) {
+            return;
+        }
+        if (typeof window.openPostModal === 'function') {
+            await window.openPostModal(post);
+        }
+    });
+
+    // Comment button just focuses (opens modal)
+    postDiv.querySelector('[data-focus-post]')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof window.openPostModal === 'function') {
+            await window.openPostModal(post);
+        }
+    });
 
     if (typeof window.attachReactionHandlers === 'function') {
         window.attachReactionHandlers(postDiv);
@@ -140,10 +159,7 @@ window.createPostElement = function createPostElement(post) {
         window.initReactionsSocket();
     }
 
-    // Ensure comments UI exists (starts collapsed)
-    if (typeof window.ensureCommentsUI === 'function') {
-        window.ensureCommentsUI(postDiv, postId);
-    }
+    // NOTE: no inline comments on the home feed (comments only in modal)
 
     return postDiv;
 }

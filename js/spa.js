@@ -26,6 +26,10 @@ function updateAuthUI() {
     const logoutBtn = document.getElementById('logout-btn');
     const loginLink = document.getElementById('login-link');
     const registerLink = document.getElementById('register-link');
+    const profileLink = document.getElementById('profile-link');
+
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const onProfile = path === '/profile';
 
     if (loggedInUser) {
         // User is logged in
@@ -34,12 +38,42 @@ function updateAuthUI() {
         loginLink.style.display = 'none';
         registerLink.style.display = 'none';
         userNicknameSpan.textContent = loggedInUser;
+        if (profileLink) profileLink.style.display = onProfile ? 'none' : 'flex';
     } else {
         // User is not logged in
         currentUserSpan.style.display = 'none';
         logoutBtn.style.display = 'none';
         loginLink.style.display = 'inline-flex';
         registerLink.style.display = 'inline-flex';
+        if (profileLink) profileLink.style.display = 'none';
+    }
+}
+
+async function loadProfilePage() {
+    const errEl = document.getElementById('profile-error');
+    if (errEl) errEl.textContent = '';
+
+    const nicknameEl = document.getElementById('profile-nickname');
+    const emailEl = document.getElementById('profile-email');
+    const ageEl = document.getElementById('profile-age');
+    const genderEl = document.getElementById('profile-gender');
+    const fullnameEl = document.getElementById('profile-fullname');
+
+    try {
+        const res = await fetch('/api/user/me', { method: 'GET' });
+        if (!res.ok) throw new Error(await res.text());
+        const u = await res.json();
+
+        if (nicknameEl) nicknameEl.textContent = u.nickname ?? '—';
+        if (emailEl) emailEl.textContent = u.email ?? '—';
+        if (ageEl) ageEl.textContent = `Age: ${u.age ?? '—'}`;
+        if (genderEl) genderEl.textContent = `Gender: ${u.gender ?? '—'}`;
+
+        const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim();
+        if (fullnameEl) fullnameEl.textContent = full || '—';
+    } catch (e) {
+        console.error('loadProfilePage error:', e);
+        if (errEl) errEl.textContent = 'Failed to load profile.';
     }
 }
 
@@ -94,6 +128,21 @@ async function route() {
 
         showPage(path === '/home' ? 'home-page' : 'newpost-page');
         updateAuthUI();
+        return;
+    }
+
+    if (path === '/profile') {
+        const ok = await isAuthenticated();
+        if (!ok) {
+            history.replaceState({}, '', '/login');
+            showPage('login-page');
+            updateAuthUI();
+            return;
+        }
+
+        showPage('profile-page');
+        updateAuthUI();
+        await loadProfilePage();
         return;
     }
 

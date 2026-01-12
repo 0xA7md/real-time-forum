@@ -45,3 +45,33 @@ func UserCheck(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(UserCheckResponse{Nickname: nickname})
 }
+
+func UserMe(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	userID, err := db.GetUserID(r)
+	if err != nil {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	u, err := db.GetUserByID(userID)
+	if err != nil {
+		http.Error(w, "Failed to load user", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"id":         u.User_ID,
+		"nickname":   u.Nickname,
+		"email":      u.Email,
+		"age":        u.Age,
+		"gender":     u.Gender,
+		"first_name": u.FirstName,
+		"last_name":  u.LastName,
+	})
+}

@@ -1,54 +1,68 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('login-form');
+    const errorEl = document.getElementById('login-error');
+
+    if (errorEl) errorEl.className = 'error-message';
+
     if (!form) return;
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const identifier = document.getElementById('login-identifier').value;
-        const password = document.getElementById('login-password').value;
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.className = 'error-message';
+        }
 
-        // Check if another user is already logged in
-        const currentLoggedInUser = localStorage.getItem('loggedInUser');
-        
-        // Get the user ID for the account trying to login
-        const userCheckRes = await fetch('/api/user-check', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ identifier, password })
-        });
+        const identifierEl = document.getElementById('login-identifier');
+        const passwordEl = document.getElementById('login-password');
 
-        if (!userCheckRes.ok) {
-            alert(await userCheckRes.text());
+        const identifier = (identifierEl?.value || '').trim();
+        const password = passwordEl?.value || '';
+
+        if (!identifier || !password) {
+            if (errorEl) {
+                errorEl.textContent = 'Please enter your nickname/email and password.';
+                errorEl.className = 'error-message';
+            }
             return;
         }
 
-        const userData = await userCheckRes.json();
-        
-        // If another user is logged in, show error
-        if (currentLoggedInUser && currentLoggedInUser !== userData.nickname) {
-            alert(`You must logout from "${currentLoggedInUser}" account before you can login to "${userData.nickname}" account.\n\nClick the logout button in the header to switch accounts.`);
-            return;
-        }
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifier, password })
+            });
 
-        const data = {
-            identifier: identifier,
-            password: password
-        };
+            if (!res.ok) {
+                const msg = await res.text();
+                if (errorEl) {
+                    errorEl.textContent = msg || 'Invalid credentials.';
+                    errorEl.className = 'error-message';
+                }
+                return;
+            }
 
-        const res = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+            // If backend returns nickname, store it; otherwise fall back to identifier.
+            let nickname = '';
+            try {
+                const data = await res.json();
+                nickname = data?.nickname || '';
+            } catch {
+                // ignore non-json response
+            }
 
-        if (res.ok) {
-            // Store the logged-in user in localStorage
-            localStorage.setItem('loggedInUser', userData.nickname);
-            alert('Login successful');
-            navigate('/home', 'home-page');
-        } else {
-            alert(await res.text());
+            localStorage.setItem('loggedInUser', nickname || identifier);
+
+            if (typeof updateAuthUI === 'function') updateAuthUI();
+            if (typeof navigate === 'function') navigate('/home', 'home-page');
+        } catch (err) {
+            console.error('Login error:', err);
+            if (errorEl) {
+                errorEl.textContent = 'Login failed. Please try again.';
+                errorEl.className = 'error-message';
+            }
         }
     });
 });

@@ -1,6 +1,7 @@
 package db
 
 import (
+	"database/sql"
 	"errors"
 	"log"
 	"net/http"
@@ -94,4 +95,25 @@ func GetNicknameByIdentifier(identifier string) (string, error) {
 		return "", errors.New("user not found")
 	}
 	return nickname, nil
+}
+
+func GetUserByID(userID int) (*User, error) {
+	if userID <= 0 {
+		return nil, errors.New("invalid user")
+	}
+
+	var u User
+	err := DB.QueryRow(`
+		SELECT User_ID, nickname, email, password, age, gender, first_name, last_name
+		FROM users
+		WHERE User_ID = ?
+	`, userID).Scan(&u.User_ID, &u.Nickname, &u.Email, &u.Password, &u.Age, &u.Gender, &u.FirstName, &u.LastName)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("user not found")
+		}
+		log.Println("GetUserByID error:", err)
+		return nil, errors.New("failed to load user")
+	}
+	return &u, nil
 }

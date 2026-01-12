@@ -11,6 +11,7 @@
     <script defer src="js/post.js"></script>
     <script defer src="js/reactions.js"></script>
     <script defer src="js/comments.js"></script>
+    <script defer src="js/postModal.js"></script>
 </head>
 
 <body>
@@ -23,6 +24,7 @@
                 </span>
                 <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;" id="login-link">Login</a>
                 <a href="/register" class="login-btn" onclick="navigate('/register', 'register-page'); return false;" id="register-link">Register</a>
+                <a href="/profile" class="login-btn" onclick="navigate('/profile','profile-page'); return false;" id="profile-link" style="display:none;">Profile</a>
                 <button id="logout-btn" class="logout-btn" style="display:none;">Logout</button>
             </div>
         </header>
@@ -114,15 +116,22 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
+                    <div class="form-row">
+                        <div>
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
+                        </div>
+
+                        <div>
+                            <label for="retypePassword" class="form-label">Retype Password</label>
+                            <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" required>
+                        </div>
                     </div>
 
                     <button type="submit" class="register-submit-btn">Create Account</button>
                 </form>
 
-                <p id="register-error"></p>
+                <p id="register-error" class="error-message"></p>
             </div>
         </div>
 
@@ -145,7 +154,7 @@
                     </div>
                     <button type="submit" class="login-submit-btn">Login</button>
                 </form>
-                <p id="login-error"></p>
+                <p id="login-error" class="error-message"></p>
             </div>
         </div>
 
@@ -205,6 +214,48 @@
             </div>
 
             <div id="posts-error" class="error-message"></div>
+        </div>
+
+        <div id="profile-page" class="profile-page" style="display:none;">
+            <div class="profile-header-section">
+                <div class="profile-badge"><span class="badge-icon">👤</span><span class="badge-text">Profile</span></div>
+                <h2 class="profile-page-title">Your Profile</h2>
+                <div class="action-bar" style="margin-top: 16px;">
+                    <div class="action-buttons">
+                        <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-panel profile-main-card">
+                <div class="profile-info">
+                    <div class="avatar-container">
+                        <img class="profile-avatar" alt="Profile avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%231a1a2e'/%3E%3Ccircle cx='48' cy='38' r='18' fill='%2300ff88' fill-opacity='0.35'/%3E%3Cpath d='M20 86c6-18 18-26 28-26s22 8 28 26' fill='%2300d4ff' fill-opacity='0.25'/%3E%3C/svg%3E" />
+                        <div class="avatar-status"><div class="status-dot"></div></div>
+                    </div>
+
+                    <div class="profile-identity">
+                        <h3 class="profile-username" id="profile-nickname">...</h3>
+                        <div class="profile-role" id="profile-email">...</div>
+                        <div class="profile-stats">
+                            <span class="stat-chip" id="profile-age">Age: ...</span>
+                            <span class="stat-chip" id="profile-gender">Gender: ...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <div class="detail-header">
+                            <div class="detail-icon">📛</div>
+                            <p class="detail-title">Full Name</p>
+                        </div>
+                        <p class="detail-value" id="profile-fullname">...</p>
+                    </div>
+                </div>
+
+                <div id="profile-error" class="error-message"></div>
+            </div>
         </div>
     </div>
 </body>

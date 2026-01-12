@@ -1,33 +1,84 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('register-form');
+    const errorEl = document.getElementById('register-error');
+
+    if (errorEl) errorEl.className = 'error-message';
+
     if (!form) return;
+
+    const setError = (msg) => {
+        if (!errorEl) return;
+        errorEl.textContent = msg || '';
+        errorEl.className = msg ? 'error-message' : '';
+    };
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        setError('');
 
-        const data = {
-            nickname: document.getElementById('nickname').value,
-            age: Number(document.getElementById('age').value),
-            gender: document.getElementById('gender').value,
-            firstName: document.getElementById('firstName').value,
-            lastName: document.getElementById('lastName').value,
-            email: document.getElementById('email').value,
-            password: document.getElementById('password').value
-        };
+        const nickname = (document.getElementById('nickname')?.value || '').trim();
+        const email = (document.getElementById('email')?.value || '').trim();
+        const password = document.getElementById('password')?.value || '';
+        const retypePassword = document.getElementById('retypePassword')?.value || '';
+        const ageRaw = (document.getElementById('age')?.value || '').trim();
+        const gender = (document.getElementById('gender')?.value || '').trim();
+        const firstName = (document.getElementById('firstName')?.value || '').trim();
+        const lastName = (document.getElementById('lastName')?.value || '').trim();
 
-        const res = await fetch('/api/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
+        if (!nickname || !email || !password || !retypePassword || !ageRaw || !gender || !firstName || !lastName) {
+            setError('Please fill in all fields.');
+            return;
+        }
 
-        if (res.ok) {
-            form.reset();
-            navigate('/login', 'login-page'); // ✅ SPA navigation
-                        alert('registertion successful');
+        if (password !== retypePassword) {
+            setError('Passwords do not match.');
+            return;
+        }
 
-        } else {
-            alert(await res.text());
+        const age = Number(ageRaw);
+        if (!Number.isFinite(age) || age <= 0 || age > 130) {
+            setError('Please enter a valid age.');
+            return;
+        }
+
+        if (!/^\S+@\S+\.\S+$/.test(email)) {
+            setError('Please enter a valid email address.');
+            return;
+        }
+
+        if (password.length < 6) {
+            setError('Password must be at least 6 characters long.');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nickname,
+                    email,
+                    password,
+                    age,
+                    gender,
+                    first_name: firstName,
+                    last_name: lastName
+                })
+            });
+
+            if (!res.ok) {
+                const msg = await res.text();
+                setError(msg || 'Registration failed.');
+                return;
+            }
+
+            localStorage.setItem('loggedInUser', nickname);
+
+            if (typeof updateAuthUI === 'function') updateAuthUI();
+            if (typeof navigate === 'function') navigate('/home', 'home-page');
+        } catch (err) {
+            console.error('Register error:', err);
+            setError('Registration failed. Please try again.');
         }
     });
 });
