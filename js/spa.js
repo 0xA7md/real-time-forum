@@ -269,23 +269,178 @@ async function loadProfilePage(targetUserId) {
         }
 
         if (postsEl) {
-            postsEl.innerHTML = '';
-            (u.posts || []).forEach((p) => {
-                const card = document.createElement('div');
-                card.className = 'profile-post-card';
-                card.innerHTML = `
-                    <div class="profile-post-title">${p.title}</div>
-                    <p class="profile-post-meta">${p.category || 'General'} · ${new Date(p.created_at).toLocaleString()}</p>
-                    <p class="profile-post-snippet">${p.content.slice(0, 160)}${p.content.length > 160 ? '…' : ''}</p>
-                `;
-                postsEl.appendChild(card);
-            });
-            if (!postsEl.children.length) {
-                const empty = document.createElement('p');
-                empty.className = 'muted';
-                empty.textContent = 'No posts yet';
-                postsEl.appendChild(empty);
+            const showMoreBtn = document.getElementById('profile-posts-show-more');
+            const showLessBtn = document.getElementById('profile-posts-show-less');
+            const showAllBtn = document.getElementById('profile-posts-show-all');
+
+            const searchEl = document.getElementById('profile-post-search');
+            const categoryEl = document.getElementById('profile-post-filter-category');
+            const sortEl = document.getElementById('profile-post-sort');
+            const resetEl = document.getElementById('profile-post-filter-reset');
+
+            // Reset visibility on each profile load
+            const posts = Array.isArray(u.posts) ? u.posts : [];
+            let visibleCount = 3;
+            let showAllMode = false;
+
+            const toHomeShape = (p) => {
+                const postId = p.id ?? p.postId ?? p.PostID ?? p.PostId;
+                return {
+                    PostID: postId,
+                    UserID: p.user_id ?? u.id,
+                    Nickname: p.nickname ?? u.nickname,
+                    Title: p.title,
+                    Content: p.content,
+                    Category: p.category,
+                    CreatedAt: p.created_at,
+                    Likes: p.likes ?? 0,
+                    Dislikes: p.dislikes ?? 0,
+                    CommentsCount: p.comments_count ?? p.commentsCount ?? 0,
+                };
+            };
+
+            const normalize = (v) => (v ?? '').toString().toLowerCase().trim();
+
+            function getFilteredSorted() {
+                const q = normalize(searchEl?.value);
+                const cat = normalize(categoryEl?.value);
+                const sort = normalize(sortEl?.value) || 'newest';
+
+                let out = posts.slice();
+
+                if (cat) {
+                    out = out.filter((p) => normalize(p.category) === cat);
+                }
+
+                if (q) {
+                    out = out.filter((p) => {
+                        const t = normalize(p.title);
+                        const c = normalize(p.content);
+                        return t.includes(q) || c.includes(q);
+                    });
+                }
+
+                const dateMs = (p) => {
+                    const raw = p.created_at;
+                    const ms = raw ? Date.parse(raw) : NaN;
+                    return Number.isFinite(ms) ? ms : 0;
+                };
+
+                if (sort === 'oldest') {
+                    out.sort((a, b) => dateMs(a) - dateMs(b));
+                } else if (sort === 'title_az') {
+                    out.sort((a, b) => normalize(a.title).localeCompare(normalize(b.title)));
+                } else if (sort === 'title_za') {
+                    out.sort((a, b) => normalize(b.title).localeCompare(normalize(a.title)));
+                } else {
+                    // newest
+                    out.sort((a, b) => dateMs(b) - dateMs(a));
+                }
+
+                return out;
             }
+
+            function render() {
+                postsEl.innerHTML = '';
+
+                const filtered = getFilteredSorted();
+                const effectiveVisible = showAllMode ? filtered.length : Math.min(visibleCount, filtered.length);
+                const slice = filtered.slice(0, effectiveVisible);
+
+                slice.forEach((p) => {
+                    const shaped = toHomeShape(p);
+                    let el = null;
+                    if (typeof window.createPostElement === 'function') {
+                        el = window.createPostElement(shaped);
+                    } else {
+                        // Fallback: minimal clickable card if home renderer isn't available
+                        el = document.createElement('div');
+                        el.className = 'profile-post-card';
+                        el.setAttribute('data-post-id', String(shaped.PostID ?? ''));
+                        el.setAttribute('tabindex', '0');
+                        el.setAttribute('role', 'button');
+                        el.innerHTML = `
+                            <div class="profile-post-title">${shaped.Title}</div>
+                            <p class="profile-post-meta">${shaped.Category || 'General'} · ${new Date(shaped.CreatedAt).toLocaleString()}</p>
+                            <p class="profile-post-snippet">${(shaped.Content || '').slice(0, 160)}${(shaped.Content || '').length > 160 ? '…' : ''}</p>
+                        `;
+                        el.addEventListener('click', async () => {
+                            if (typeof window.openPostModal === 'function') await window.openPostModal(shaped);
+                        });
+                        el.addEventListener('keydown', async (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                if (typeof window.openPostModal === 'function') await window.openPostModal(shaped);
+                            }
+                        });
+                    }
+                    if (el) postsEl.appendChild(el);
+                });
+
+                if (!postsEl.children.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'muted';
+                    empty.textContent = 'No posts yet';
+                    postsEl.appendChild(empty);
+                }
+
+                // Button state
+
+                const canShowMore = !showAllMode && visibleCount < filtered.length;
+                const canShowLess = filtered.length > 3 && (showAllMode || visibleCount > 3);
+                const canShowAll = !showAllMode && filtered.length > 3;
+
+                if (showMoreBtn) showMoreBtn.style.display = canShowMore ? 'inline-flex' : 'none';
+                if (showLessBtn) showLessBtn.style.display = canShowLess ? 'inline-flex' : 'none';
+                if (showAllBtn) showAllBtn.style.display = canShowAll ? 'inline-flex' : 'none';
+            }
+
+            if (showMoreBtn) {
+                showMoreBtn.onclick = () => {
+                    showAllMode = false;
+                    visibleCount = Math.min(visibleCount + 3, getFilteredSorted().length);
+                    render();
+                };
+            }
+
+            if (showLessBtn) {
+                showLessBtn.onclick = () => {
+                    visibleCount = 3;
+                    showAllMode = false;
+                    render();
+                };
+            }
+
+            if (showAllBtn) {
+                showAllBtn.onclick = () => {
+                    showAllMode = true;
+                    render();
+                };
+            }
+
+            const onFilterChange = () => {
+                // Always apply filters to ALL posts, then paginate from the top
+                visibleCount = 3;
+                showAllMode = false;
+                render();
+            };
+
+            if (searchEl) searchEl.oninput = onFilterChange;
+            if (categoryEl) categoryEl.onchange = onFilterChange;
+            if (sortEl) sortEl.onchange = onFilterChange;
+
+            if (resetEl) {
+                resetEl.onclick = () => {
+                    if (searchEl) searchEl.value = '';
+                    if (categoryEl) categoryEl.value = '';
+                    if (sortEl) sortEl.value = 'newest';
+                    visibleCount = 3;
+                    showAllMode = false;
+                    render();
+                };
+            }
+
+            render();
         }
 
         if (followBtn) {

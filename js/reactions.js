@@ -97,14 +97,16 @@ window.attachReactionHandlers = function attachReactionHandlers(root = document)
 }
 
 window.updateReactionUI = function updateReactionUI(postId, likes, dislikes) {
-    const card = document.querySelector(`.post-card[data-post-id="${postId}"]`);
-    if (!card) return;
+    if (postId == null) return;
 
-    const likesEl = card.querySelector('[data-reaction-count="likes"]');
-    const dislikesEl = card.querySelector('[data-reaction-count="dislikes"]');
+    // Update any UI instance (feed cards, modals, etc.) that carries this postId.
+    document.querySelectorAll(`[data-post-id="${postId}"]`).forEach((node) => {
+        const likesEl = node.querySelector('[data-reaction-count="likes"]');
+        const dislikesEl = node.querySelector('[data-reaction-count="dislikes"]');
 
-    if (likesEl) likesEl.textContent = String(likes ?? 0);
-    if (dislikesEl) dislikesEl.textContent = String(dislikes ?? 0);
+        if (likesEl) likesEl.textContent = String(likes ?? 0);
+        if (dislikesEl) dislikesEl.textContent = String(dislikes ?? 0);
+    });
 }
 
 window.addNewPostToFeed = function addNewPostToFeed(post) {

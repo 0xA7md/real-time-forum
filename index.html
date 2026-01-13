@@ -405,8 +405,46 @@
                     <div class="profile-section">
                         <div class="profile-section-header">
                             <h3 class="profile-section-title">Posts</h3>
+                            <div class="profile-posts-actions" aria-label="Post list controls">
+                                <button type="button" id="profile-posts-show-less" class="login-btn" style="display:none;">Show less</button>
+                                <button type="button" id="profile-posts-show-more" class="login-btn" style="display:none;">Show more</button>
+                                <button type="button" id="profile-posts-show-all" class="login-btn" style="display:none;">Show all</button>
+                            </div>
                         </div>
-                        <div id="profile-posts" class="profile-post-grid"></div>
+
+                        <div class="home-controls profile-posts-controls" role="region" aria-label="Profile post filter and sort">
+                            <div class="home-control-group">
+                                <label class="form-label" for="profile-post-search">Search</label>
+                                <input id="profile-post-search" class="form-input" type="search" placeholder="Search title/content..." />
+                            </div>
+
+                            <div class="home-control-group">
+                                <label class="form-label" for="profile-post-filter-category">Category</label>
+                                <select id="profile-post-filter-category" class="form-input">
+                                    <option value="">All</option>
+                                    <option value="general">General Discussion</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="gaming">Gaming</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="home-control-group">
+                                <label class="form-label" for="profile-post-sort">Sort</label>
+                                <select id="profile-post-sort" class="form-input">
+                                    <option value="newest" selected>Newest</option>
+                                    <option value="oldest">Oldest</option>
+                                    <option value="title_az">Title (A→Z)</option>
+                                    <option value="title_za">Title (Z→A)</option>
+                                </select>
+                            </div>
+
+                            <button id="profile-post-filter-reset" class="login-btn" type="button">Reset</button>
+                        </div>
+
+                        <div id="profile-posts" class="posts-container profile-posts-container"></div>
                     </div>
 
                     <div id="profile-error" class="error-message"></div>

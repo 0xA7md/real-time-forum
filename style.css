@@ -528,6 +528,18 @@ body {
     margin-bottom: 12px;
 }
 
+.profile-posts-actions {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.profile-posts-actions .login-btn {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
 .profile-section-title {
     margin: 0;
     font-size: 14px;
@@ -537,10 +549,29 @@ body {
     color: rgba(255, 255, 255, 0.78);
 }
 
+/* Keep legacy grid styles in case other layouts still reference it */
 .profile-post-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+}
+
+.profile-posts-container {
+    padding: 0;
+}
+
+/* Profile posts filter controls reuse home controls styling */
+.profile-posts-controls {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+#profile-post-search.form-input {
+    min-width: 260px;
+}
+
+@media (max-width: 900px) {
+  #profile-post-search.form-input { min-width: 220px; }
 }
 
 .profile-post-card {
@@ -552,6 +583,24 @@ body {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    cursor: pointer;
+    transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-post-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 255, 136, 0.22);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.profile-post-card:focus {
+    outline: none;
+}
+
+.profile-post-card:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.22), 0 18px 50px rgba(0, 0, 0, 0.35);
+    border-color: rgba(0, 255, 136, 0.35);
 }
 
 .profile-post-title {

@@ -24,6 +24,9 @@
         const authorInitial = (authorNick || 'U').toString().trim().slice(0, 1).toUpperCase();
         const formattedDate = post.CreatedAt ? new Date(post.CreatedAt).toLocaleString() : '';
 
+        const likes = post.Likes ?? post.likes ?? 0;
+        const dislikes = post.Dislikes ?? post.dislikes ?? 0;
+
         const overlay = document.createElement('div');
         overlay.className = 'post-modal-overlay';
         overlay.setAttribute('role', 'dialog');
@@ -45,6 +48,13 @@
                 <button type="button" class="post-modal-close" data-close>Close</button>
             </div>
             <div class="post-content" style="margin-bottom: 12px;">${escapeHtml(post.Content || '')}</div>
+            <div class="post-footer" style="margin-bottom: 12px;">
+                <div class="post-reactions">
+                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="like">Like (<span data-reaction-count="likes">${escapeHtml(String(likes))}</span>)</button>
+                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="dislike">Dislike (<span data-reaction-count="dislikes">${escapeHtml(String(dislikes))}</span>)</button>
+                    <button class="reaction-btn" type="button" data-focus-post>Comments</button>
+                </div>
+            </div>
             <div data-modal-comments></div>
         `;
 
@@ -61,6 +71,21 @@
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
+
+        // Reactions inside modal
+        modal.querySelector('[data-focus-post]')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            modal.querySelector('[data-modal-comments]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        if (typeof window.attachReactionHandlers === 'function') {
+            window.attachReactionHandlers(modal);
+        }
+
+        if (typeof window.initReactionsSocket === 'function') {
+            window.initReactionsSocket();
+        }
 
         // Close handlers
         overlay.addEventListener('click', (e) => {
