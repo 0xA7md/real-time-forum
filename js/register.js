@@ -12,6 +12,17 @@ document.addEventListener('DOMContentLoaded', () => {
         errorEl.className = msg ? 'error-message' : '';
     };
 
+    async function registerUser(payload) {
+        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
+        const res = await fetch(`${API_BASE}/api/register`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        return res;
+    }
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         setError('');
@@ -52,18 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const res = await fetch('/api/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    nickname,
-                    email,
-                    password,
-                    age,
-                    gender,
-                    first_name: firstName,
-                    last_name: lastName
-                })
+            const res = await registerUser({
+                nickname,
+                email,
+                password,
+                age,
+                gender,
+                first_name: firstName,
+                last_name: lastName
             });
 
             if (!res.ok) {

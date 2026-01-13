@@ -55,8 +55,10 @@ async function loadPosts() {
     postsContainer.innerHTML = '';
 
     try {
-        const response = await fetch('/api/posts/get', {
+        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
+        const response = await fetch(`${API_BASE}/api/posts/get`, {
             method: 'GET',
+            credentials: 'include',
             headers: {
                 'Content-Type': 'application/json',
             }

@@ -7,12 +7,21 @@ function showPage(pageId) {
 
 function navigate(path, pageId) {
     history.pushState({}, '', path);
-    showPage(pageId);
+    // Use the router so page-specific loaders (like profile) run.
+    route();
+}
+
+// Backend API base
+// NOTE: Use same-origin so routes resolve correctly behind the same server.
+const API_BASE = `${location.protocol}//${location.host}`;
+function apiUrl(path) {
+    if (!path) return API_BASE;
+    return path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
 async function isAuthenticated() {
     try {
-        const res = await fetch('/api/session', { method: 'GET' });
+        const res = await fetch(apiUrl('/api/session'), { method: 'GET', credentials: 'include' });
         return res.ok;
     } catch {
         return false;
@@ -56,12 +65,10 @@ window.applyAuthUI = function applyAuthUI() {
     const logoutBtn = document.getElementById('logout-btn');
     const currentUser = document.getElementById('current-user');
 
-    // If user is logged in, existing app logic should override this.
-    // We only handle pure guest mode state here.
     if (isGuest) {
         if (currentUser) {
             currentUser.style.display = 'inline-flex';
-            const nick = document.getElementById('user-nickname');
+            const nick = document.getElementById('user-username');
             if (nick) nick.textContent = 'Guest';
         }
         if (loginLink) loginLink.style.display = 'inline-flex';
@@ -76,10 +83,9 @@ window.applyAuthUI = function applyAuthUI() {
     });
 };
 
-function updateAuthUI() {
-    const loggedInUser = localStorage.getItem('loggedInUser');
+async function updateAuthUI() {
     const currentUserSpan = document.getElementById('current-user');
-    const userNicknameSpan = document.getElementById('user-nickname');
+    const userNicknameSpan = document.getElementById('user-username');
     const logoutBtn = document.getElementById('logout-btn');
     const loginLink = document.getElementById('login-link');
     const registerLink = document.getElementById('register-link');
@@ -88,22 +94,62 @@ function updateAuthUI() {
     const path = location.pathname.replace(/\/+$/, '') || '/';
     const onProfile = path === '/profile';
 
-    if (loggedInUser) {
-        // User is logged in
-        currentUserSpan.style.display = 'inline-flex';
-        logoutBtn.style.display = 'flex';
-        loginLink.style.display = 'none';
-        registerLink.style.display = 'none';
-        userNicknameSpan.textContent = loggedInUser;
+    // Always prefer server session state.
+    const authed = await isAuthenticated();
+    if (authed) {
+        localStorage.removeItem('guestMode');
+
+        if (currentUserSpan) currentUserSpan.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'flex';
+        if (loginLink) loginLink.style.display = 'none';
+        if (registerLink) registerLink.style.display = 'none';
         if (profileLink) profileLink.style.display = onProfile ? 'none' : 'flex';
-    } else {
-        // User is not logged in
-        currentUserSpan.style.display = 'none';
-        logoutBtn.style.display = 'none';
-        loginLink.style.display = 'inline-flex';
-        registerLink.style.display = 'inline-flex';
-        if (profileLink) profileLink.style.display = 'none';
+
+        const stored = localStorage.getItem('loggedInUser');
+        if (userNicknameSpan) userNicknameSpan.textContent = stored || 'User';
+
+        if (!stored) {
+            try {
+                // Use the same endpoint list as profile loader (some backends differ)
+                let me = await fetch(apiUrl('/api/user/me'), { method: 'GET', credentials: 'include' });
+                if (!me.ok) me = await fetch(apiUrl('/api/profile'), { method: 'GET', credentials: 'include' });
+                if (!me.ok) me = await fetch(apiUrl('/api/me'), { method: 'GET', credentials: 'include' });
+                // Added common variants
+                if (!me.ok) me = await fetch(apiUrl('/api/user'), { method: 'GET', credentials: 'include' });
+                if (!me.ok) me = await fetch(apiUrl('/api/user/get'), { method: 'GET', credentials: 'include' });
+                if (!me.ok) me = await fetch(apiUrl('/api/profile/get'), { method: 'GET', credentials: 'include' });
+
+                if (me.ok) {
+                    const u = await me.json();
+                    const nick = u.nickname ?? u.Nickname ?? u.NickName ?? u.username ?? u.Username ?? u.name ?? u.Name;
+                    if (nick && userNicknameSpan) userNicknameSpan.textContent = nick;
+                    if (nick) localStorage.setItem('loggedInUser', nick);
+                }
+            } catch {
+                // ignore
+            }
+        }
+
+        return;
     }
+
+    // Not authenticated. If user explicitly chose guest mode, show guest UI.
+    if (isGuestMode()) {
+        if (currentUserSpan) currentUserSpan.style.display = 'inline-flex';
+        if (userNicknameSpan) userNicknameSpan.textContent = 'Guest';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        if (loginLink) loginLink.style.display = 'inline-flex';
+        if (registerLink) registerLink.style.display = 'inline-flex';
+        if (profileLink) profileLink.style.display = 'none';
+        return;
+    }
+
+    // Not authenticated and not guest
+    if (currentUserSpan) currentUserSpan.style.display = 'none';
+    if (logoutBtn) logoutBtn.style.display = 'none';
+    if (loginLink) loginLink.style.display = 'inline-flex';
+    if (registerLink) registerLink.style.display = 'inline-flex';
+    if (profileLink) profileLink.style.display = 'none';
 }
 
 async function loadProfilePage() {
@@ -116,34 +162,84 @@ async function loadProfilePage() {
     const genderEl = document.getElementById('profile-gender');
     const fullnameEl = document.getElementById('profile-fullname');
 
+    // Default placeholders
+    if (nicknameEl && nicknameEl.textContent.trim() === '...') {
+        nicknameEl.textContent = localStorage.getItem('loggedInUser') || '—';
+    }
+
     try {
-        const res = await fetch('/api/user/me', { method: 'GET' });
-        if (!res.ok) throw new Error(await res.text());
-        const u = await res.json();
+        // First: try session endpoint to see if it returns user data directly
+        const sess = await fetch(apiUrl('/api/session'), { method: 'GET', credentials: 'include' });
+        if (sess.ok) {
+            const ct = sess.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
+                const s = await sess.json();
+                const u = s.user || s.User || s;
+                const nick = u.nickname ?? u.Nickname ?? u.username ?? u.Username;
+                if (nick && nicknameEl) nicknameEl.textContent = nick;
 
-        if (nicknameEl) nicknameEl.textContent = u.nickname ?? '—';
-        if (emailEl) emailEl.textContent = u.email ?? '—';
-        if (ageEl) ageEl.textContent = `Age: ${u.age ?? '—'}`;
-        if (genderEl) genderEl.textContent = `Gender: ${u.gender ?? '—'}`;
+                // If session already provides profile fields, fill them and return.
+                const email = u.email ?? u.Email;
+                const age = u.age ?? u.Age;
+                const gender = u.gender ?? u.Gender;
+                const first = u.first_name ?? u.firstName ?? u.FirstName ?? '';
+                const last = u.last_name ?? u.lastName ?? u.LastName ?? '';
+                const full = `${first} ${last}`.trim();
 
-        const full = `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim();
-        if (fullnameEl) fullnameEl.textContent = full || '—';
+                if (emailEl && email) emailEl.textContent = email;
+                if (ageEl && age != null) ageEl.textContent = `Age: ${age}`;
+                if (genderEl && gender) genderEl.textContent = `Gender: ${gender}`;
+                if (fullnameEl && full) fullnameEl.textContent = full;
+
+                // If any of these were present, we consider it loaded
+                if (email || age != null || gender || full) return;
+
+                // Otherwise continue to try a dedicated profile endpoint.
+            }
+        }
+
+        // Second: attempt common profile endpoints on same-origin
+        const candidates = ['/api/profile', '/api/user/profile', '/api/users/profile', '/api/me/profile', '/api/userinfo'];
+        let lastRes;
+        for (const p of candidates) {
+            lastRes = await fetch(apiUrl(p), { method: 'GET', credentials: 'include' });
+            if (lastRes.ok) {
+                const u = await lastRes.json();
+                if (nicknameEl) nicknameEl.textContent = u.nickname ?? u.Nickname ?? u.username ?? u.Username ?? nicknameEl.textContent;
+                if (emailEl) emailEl.textContent = u.email ?? u.Email ?? emailEl.textContent;
+                if (ageEl) ageEl.textContent = `Age: ${u.age ?? u.Age ?? '—'}`;
+                if (genderEl) genderEl.textContent = `Gender: ${u.gender ?? u.Gender ?? '—'}`;
+                const first = u.first_name ?? u.firstName ?? u.FirstName ?? '';
+                const last = u.last_name ?? u.lastName ?? u.LastName ?? '';
+                const full = `${first} ${last}`.trim();
+                if (fullnameEl) fullnameEl.textContent = full || fullnameEl.textContent;
+                return;
+            }
+        }
+
+        const status = lastRes ? lastRes.status : 'unknown';
+        const body = lastRes ? await lastRes.text().catch(() => '') : '';
+        throw new Error(`Profile endpoint not found. Tried: ${candidates.join(', ')}. Last status: ${status}. ${body}`);
     } catch (e) {
         console.error('loadProfilePage error:', e);
-        if (errEl) errEl.textContent = 'Failed to load profile.';
+        if (errEl) {
+            errEl.textContent = e?.message || 'Failed to load profile.';
+        }
     }
 }
 
 function logout() {
     // Call logout endpoint
-    fetch('/api/logout', { method: 'POST' }).then(() => {
+    fetch(apiUrl('/api/logout'), { method: 'POST', credentials: 'include' }).then(() => {
         localStorage.removeItem('loggedInUser');
+        localStorage.removeItem('guestMode');
         updateAuthUI();
         navigate('/login', 'login-page');
     }).catch(err => {
         console.error('Logout error:', err);
         // Even on error, clear local state
         localStorage.removeItem('loggedInUser');
+        localStorage.removeItem('guestMode');
         updateAuthUI();
         navigate('/login', 'login-page');
     });
@@ -152,25 +248,22 @@ function logout() {
 async function route() {
     const path = location.pathname.replace(/\/+$/, '') || '/';
 
-    // Debug (remove later if you want)
-    console.log('Routing to:', path);
-
     if (path === '/') {
         const ok = await isAuthenticated();
         showPage(ok ? 'home-page' : 'landing-page');
-        updateAuthUI();
+        await updateAuthUI();
         return;
     }
 
     if (path === '/register') {
         showPage('register-page');
-        updateAuthUI();
+        await updateAuthUI();
         return;
     }
 
     if (path === '/login') {
         showPage('login-page');
-        updateAuthUI();
+        await updateAuthUI();
         return;
     }
 
@@ -179,12 +272,12 @@ async function route() {
         if (!ok) {
             history.replaceState({}, '', '/login');
             showPage('login-page');
-            updateAuthUI();
+            await updateAuthUI();
             return;
         }
 
         showPage(path === '/home' ? 'home-page' : 'newpost-page');
-        updateAuthUI();
+        await updateAuthUI();
         return;
     }
 
@@ -193,18 +286,18 @@ async function route() {
         if (!ok) {
             history.replaceState({}, '', '/login');
             showPage('login-page');
-            updateAuthUI();
+            await updateAuthUI();
             return;
         }
 
         showPage('profile-page');
-        updateAuthUI();
+        await updateAuthUI();
         await loadProfilePage();
         return;
     }
 
     showPage('landing-page');
-    updateAuthUI();
+    await updateAuthUI();
 }
 
 window.addEventListener('popstate', route);
@@ -235,11 +328,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Apply guest mode UI if applicable
-    if (isGuestMode()) {
-        window.applyAuthUI();
-    }
+    // Apply guest mode UI only if not authenticated
+    isAuthenticated().then((ok) => {
+        if (ok) {
+            localStorage.removeItem('guestMode');
+        } else if (isGuestMode()) {
+            window.applyAuthUI();
+        }
+    }).catch(() => {
+        if (isGuestMode()) window.applyAuthUI();
+    });
 
     // Initial routing
     route();
+
+    // If a session already exists, clear guest flag early
+    isAuthenticated().then((ok) => {
+        if (ok) localStorage.removeItem('guestMode');
+    }).catch(() => {});
 });

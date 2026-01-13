@@ -36,8 +36,10 @@ async function handleCreatePost(e) {
     successElement.textContent = '';
 
     try {
-        const response = await fetch('/api/posts', {
+        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
+        const response = await fetch(`${API_BASE}/api/posts`, {
             method: 'POST',
+            credentials: 'include',
             headers: {
                 'Content-Type': 'application/json',
             },

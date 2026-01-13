@@ -6,6 +6,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!form) return;
 
+    async function loginUser(identifier, password) {
+        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
+        const res = await fetch(`${API_BASE}/api/login`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, password })
+        });
+        return res;
+    }
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -29,11 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ identifier, password })
-            });
+            const res = await loginUser(identifier, password);
 
             if (!res.ok) {
                 const msg = await res.text();

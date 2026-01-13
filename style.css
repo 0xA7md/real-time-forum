@@ -1316,6 +1316,24 @@ select.form-input option {
     }
 }
 
+/* Home header actions */
+.home-header-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+    margin-bottom: 14px;
+}
+
+@media (max-width: 640px) {
+    .home-header-actions {
+        width: 100%;
+    }
+
+    .home-header-actions .create-post-btn {
+        width: 100%;
+    }
+}
+
 /* LOGIN + REGISTER full page layout */
 .login-content,
 .register-content {
