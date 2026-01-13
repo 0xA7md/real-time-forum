@@ -95,6 +95,9 @@ window.createPostElement = function createPostElement(post) {
     postDiv.setAttribute('data-post-id', String(post.PostID ?? post.PostId ?? post.postId ?? ''));
 
     const postId = post.PostID ?? post.PostId ?? post.postId;
+    const authorId = post.UserID ?? post.userId ?? post.user_id;
+    const authorNick = post.Nickname ?? post.nickname ?? post.userNickname ?? post.user_nickname;
+    const authorInitial = (authorNick || 'U').toString().trim().slice(0, 1).toUpperCase();
     const likes = post.Likes ?? post.likes ?? 0;
     const dislikes = post.Dislikes ?? post.dislikes ?? 0;
     const commentsCount = post.CommentsCount ?? post.commentsCount ?? post.comments_count ?? post.commentCount;
@@ -110,11 +113,18 @@ window.createPostElement = function createPostElement(post) {
     postDiv.innerHTML = `
         <div class="post-header">
             <div class="post-meta">
-                <div class="post-title">${escapeHtml(post.Title)}</div>
                 <div class="post-info">
-                    <span class="post-category">${escapeHtml(post.Category)}</span>
+                    ${authorId ? `
+                        <a href="/profile?user=${encodeURIComponent(String(authorId))}" class="post-author" data-author-link>
+                            <span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span>
+                            <span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span>
+                        </a>
+                        <span class="post-dot" aria-hidden="true">·</span>
+                    ` : ''}
                     <span class="post-date">${formattedDate}</span>
+                    <span class="post-category">${escapeHtml(post.Category)}</span>
                 </div>
+                <div class="post-title">${escapeHtml(post.Title)}</div>
             </div>
         </div>
         <div class="post-content">
@@ -128,6 +138,15 @@ window.createPostElement = function createPostElement(post) {
             </div>
         </div>
     `;
+
+    // Author link should navigate to profile (and not open the post modal)
+    postDiv.querySelector('[data-author-link]')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof navigate === 'function' && authorId) {
+            navigate(`/profile?user=${encodeURIComponent(String(authorId))}`, 'profile-page');
+        }
+    });
 
     // Open focused modal when clicking the post card (but not when clicking buttons/inputs)
     postDiv.addEventListener('click', async (e) => {

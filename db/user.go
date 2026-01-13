@@ -117,3 +117,26 @@ func GetUserByID(userID int) (*User, error) {
 	}
 	return &u, nil
 }
+
+// GetUserByNickname retrieves a user by nickname (case-sensitive match).
+func GetUserByNickname(nickname string) (*User, error) {
+	if nickname == "" {
+		return nil, errors.New("invalid nickname")
+	}
+
+	var u User
+	err := DB.QueryRow(`
+		SELECT User_ID, nickname, email, password, age, gender, first_name, last_name
+		FROM users
+		WHERE nickname = ?
+	`, nickname).Scan(&u.User_ID, &u.Nickname, &u.Email, &u.Password, &u.Age, &u.Gender, &u.FirstName, &u.LastName)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errors.New("user not found")
+		}
+		log.Println("GetUserByNickname error:", err)
+		return nil, errors.New("failed to load user")
+	}
+
+	return &u, nil
+}

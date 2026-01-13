@@ -19,6 +19,9 @@
         if (existing) existing.remove();
 
         const postId = post.PostID ?? post.PostId ?? post.postId;
+        const authorId = post.UserID ?? post.userId ?? post.user_id;
+        const authorNick = post.Nickname ?? post.nickname ?? post.userNickname ?? post.user_nickname;
+        const authorInitial = (authorNick || 'U').toString().trim().slice(0, 1).toUpperCase();
         const formattedDate = post.CreatedAt ? new Date(post.CreatedAt).toLocaleString() : '';
 
         const overlay = document.createElement('div');
@@ -35,6 +38,7 @@
                     <div class="post-modal-title">${escapeHtml(post.Title || '')}</div>
                     <div class="post-modal-meta" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; color: rgba(255,255,255,0.7); font-size: 12px;">
                         <span class="post-category">${escapeHtml(post.Category || '')}</span>
+                        ${authorId ? `<a href="/profile?user=${encodeURIComponent(String(authorId))}" class="post-author" data-author-link><span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span><span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span></a>` : ''}
                         <span>${escapeHtml(formattedDate)}</span>
                     </div>
                 </div>
@@ -43,6 +47,16 @@
             <div class="post-content" style="margin-bottom: 12px;">${escapeHtml(post.Content || '')}</div>
             <div data-modal-comments></div>
         `;
+
+        // Author link should navigate to profile (and not close modal)
+        modal.querySelector('[data-author-link]')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeModal(overlay);
+            if (typeof navigate === 'function' && authorId) {
+                navigate(`/profile?user=${encodeURIComponent(String(authorId))}`, 'profile-page');
+            }
+        });
 
         overlay.appendChild(modal);
         document.body.appendChild(overlay);

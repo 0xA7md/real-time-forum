@@ -29,45 +29,134 @@
             </div>
         </header>
 
-        <div id="landing-page" class="main-content" style="display:none;">
-            <div class="hero-section">
-                <div class="hero-badge">Welcome</div>
-                <h1>Real‑Time Forum</h1>
-                <p class="hero-subtitle">Log in or create an account to view posts and join the conversation.</p>
+        <div id="landing-page" class="landing-page" style="display:none;">
+            <div class="landing-grid">
+                <section class="landing-hero" aria-label="Landing hero">
+                    <div class="landing-badge">
+                        <span class="landing-badge-dot" aria-hidden="true"></span>
+                        <span>Real‑Time Forum</span>
+                    </div>
 
-                <div class="cta-group">
-                    <a href="/login" class="cta-primary" onclick="navigate('/login','login-page'); return false;">Login</a>
-                    <a href="/register" class="cta-secondary" onclick="navigate('/register', 'register-page'); return false;">Create account</a>
-                    <button type="button" class="cta-secondary" onclick="continueAsGuest();">Continue as guest</button>
-                </div>
+                    <h1 class="landing-title">Discuss in real time. Build community.</h1>
+                    <p class="landing-subtitle">A clean, fast forum with live posts, reactions, and profiles — built for focused conversation.</p>
+
+                    <div class="landing-highlights" role="list" aria-label="Highlights">
+                        <div class="landing-highlight" role="listitem">
+                            <div class="landing-highlight-icon" aria-hidden="true"></div>
+                            <div class="landing-highlight-text">
+                                <strong>Live updates</strong>
+                                <span>Reactions and activity feel instant.</span>
+                            </div>
+                        </div>
+                        <div class="landing-highlight" role="listitem">
+                            <div class="landing-highlight-icon landing-highlight-icon--blue" aria-hidden="true"></div>
+                            <div class="landing-highlight-text">
+                                <strong>Profiles & following</strong>
+                                <span>Find people, follow, and explore posts.</span>
+                            </div>
+                        </div>
+                        <div class="landing-highlight" role="listitem">
+                            <div class="landing-highlight-icon landing-highlight-icon--neutral" aria-hidden="true"></div>
+                            <div class="landing-highlight-text">
+                                <strong>Session-based access</strong>
+                                <span>Login/register for full access, or browse as guest.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cta-group">
+                        <a href="/login" class="cta-primary" onclick="navigate('/login','login-page'); return false;">Login</a>
+                        <a href="/register" class="cta-secondary" onclick="navigate('/register', 'register-page'); return false;">Create account</a>
+                        <button type="button" class="cta-secondary" onclick="continueAsGuest();">Continue as guest</button>
+                    </div>
+
+                    <p class="landing-footnote">Fast to use, easy to navigate, and designed for clarity.</p>
+                </section>
+
+                <aside class="landing-side" aria-label="Product preview">
+                    <div class="landing-card landing-preview">
+                        <div class="landing-card-header">
+                            <div class="landing-card-title">Preview</div>
+                            <div class="landing-card-subtitle">What it feels like</div>
+                        </div>
+
+                        <div class="landing-mock-post">
+                            <div class="landing-mock-meta">
+                                <span class="landing-mock-avatar" aria-hidden="true">A</span>
+                                <span class="landing-mock-name">Ahmad</span>
+                                <span class="landing-mock-handle">@ahmad</span>
+                                <span class="landing-mock-dot" aria-hidden="true">·</span>
+                                <span class="landing-mock-time">now</span>
+                            </div>
+                            <div class="landing-mock-title">Welcome to the forum</div>
+                            <div class="landing-mock-body">Create posts, react, comment, and follow users — all in one clean SPA.</div>
+                            <div class="landing-mock-actions" aria-hidden="true">
+                                <span>Like</span><span>Dislike</span><span>Comments</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="landing-card">
+                        <div class="landing-card-header">
+                            <div class="landing-card-title">What you can do</div>
+                            <div class="landing-card-subtitle">Core features</div>
+                        </div>
+
+                        <div class="landing-feature-list">
+                            <div class="landing-feature">
+                                <div class="landing-feature-icon" aria-hidden="true"></div>
+                                <div class="landing-feature-text">
+                                    <div class="landing-feature-title">Create posts</div>
+                                    <div class="landing-feature-desc">Start a discussion and share ideas.</div>
+                                </div>
+                            </div>
+                            <div class="landing-feature">
+                                <div class="landing-feature-icon landing-feature-icon--blue" aria-hidden="true"></div>
+                                <div class="landing-feature-text">
+                                    <div class="landing-feature-title">Comment & react</div>
+                                    <div class="landing-feature-desc">Add feedback with likes/dislikes and comments.</div>
+                                </div>
+                            </div>
+                            <div class="landing-feature">
+                                <div class="landing-feature-icon landing-feature-icon--neutral" aria-hidden="true"></div>
+                                <div class="landing-feature-text">
+                                    <div class="landing-feature-title">Explore profiles</div>
+                                    <div class="landing-feature-desc">Open any author’s profile and follow them.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
             </div>
 
-            <div class="features-panel">
-                <div class="features-header">What you can do</div>
-                <div class="features-list">
-                    <div class="feature-item">
-                        <div class="feature-icon">📝</div>
-                        <div class="feature-content">
-                            <h4>Create posts</h4>
-                            <p>Start discussions with your community.</p>
-                        </div>
+            <section class="landing-bottom" aria-label="FAQ and footer">
+                <div class="landing-section" aria-label="FAQ">
+                    <div class="landing-section-head">
+                        <h2 class="landing-h2">FAQ</h2>
+                        <p class="landing-p">Quick answers, no noise.</p>
                     </div>
-                    <div class="feature-item">
-                        <div class="feature-icon">💬</div>
-                        <div class="feature-content">
-                            <h4>Comment & react</h4>
-                            <p>Share feedback with likes/dislikes.</p>
-                        </div>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon">⚡</div>
-                        <div class="feature-content">
-                            <h4>Real-time updates</h4>
-                            <p>See reactions update live.</p>
-                        </div>
+
+                    <div class="landing-faq">
+                        <details class="landing-faq-item">
+                            <summary class="landing-faq-q">Do I need an account?</summary>
+                            <div class="landing-faq-a">You can browse as a guest. To create posts, react, comment, and follow users, create an account.</div>
+                        </details>
+                        <details class="landing-faq-item">
+                            <summary class="landing-faq-q">Can I open other users’ profiles?</summary>
+                            <div class="landing-faq-a">Yes — click an author on any post to view their profile and follow them.</div>
+                        </details>
+                        <details class="landing-faq-item">
+                            <summary class="landing-faq-q">Is it real-time?</summary>
+                            <div class="landing-faq-a">Reactions update live using WebSockets.</div>
+                        </details>
                     </div>
                 </div>
-            </div>
+
+                <footer class="landing-footer" aria-label="Footer">
+                    <div class="landing-footer-left">© Real‑Time Forum</div>
+                    <div class="landing-footer-right">Built for clean conversation</div>
+                </footer>
+            </section>
         </div>
 
         <div id="register-page" class="register-content">    
@@ -170,36 +259,43 @@
                 <h2 class="newpost-page-title">Share Your Thoughts</h2>
                 <p class="newpost-subtitle">Start a new discussion</p>
             </div>
-
-            <div class="newpost-form-card">
-                <form id="newpost-form" class="newpost-form">
-                    <div>
-                        <label for="post-title" class="form-label">Post Title</label>
-                        <input type="text" id="post-title" class="form-input" placeholder="What's your post about?" required>
+            <div class="newpost-grid">
+                <div class="newpost-form-card glass-card">
+                    <div class="form-card-header">
+                        <p class="form-subtitle">Compose</p>
+                        <h3 class="form-title">Craft a standout post</h3>
                     </div>
+                    <form id="newpost-form" class="newpost-form">
+                        <div>
+                            <label for="post-title" class="form-label">Post Title</label>
+                            <input type="text" id="post-title" class="form-input" placeholder="What's your post about?" required>
+                        </div>
 
-                    <div>
-                        <label for="post-content" class="form-label">Content</label>
-                        <textarea id="post-content" class="form-input post-textarea" placeholder="Share your thoughts, ideas, or questions..." rows="8" required></textarea>
-                    </div>
+                        <div>
+                            <label for="post-content" class="form-label">Content</label>
+                            <textarea id="post-content" class="form-input post-textarea" placeholder="Share your thoughts, ideas, or questions..." rows="8" required></textarea>
+                        </div>
 
-                    <div>
-                        <label for="post-category" class="form-label">Category</label>
-                        <select id="post-category" class="form-input" required>
-                            <option value="">Select a category</option>
-                            <option value="general">General Discussion</option>
-                            <option value="technology">Technology</option>
-                            <option value="gaming">Gaming</option>
-                            <option value="sports">Sports</option>
-                            <option value="entertainment">Entertainment</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
+                        <div class="newpost-row">
+                            <div class="newpost-col">
+                                <label for="post-category" class="form-label">Category</label>
+                                <select id="post-category" class="form-input" required>
+                                    <option value="">Select a category</option>
+                                    <option value="general">General Discussion</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="gaming">Gaming</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
 
-                    <button type="submit" class="newpost-submit-btn">Post</button>
-                </form>
-                <p id="newpost-error" class="error-message"></p>
-                <p id="newpost-success" class="success-message"></p>
+                        <button type="submit" class="newpost-submit-btn">Post</button>
+                    </form>
+                    <p id="newpost-error" class="error-message"></p>
+                    <p id="newpost-success" class="success-message"></p>
+                </div>
             </div>
         </div>
 
@@ -258,44 +354,74 @@
         </div>
 
         <div id="profile-page" class="profile-page" style="display:none;">
-            <div class="profile-header-section">
-                <div class="profile-badge"><span class="badge-icon">👤</span><span class="badge-text">Profile</span></div>
-                <h2 class="profile-page-title">Your Profile</h2>
-                <div class="action-bar" style="margin-top: 16px;">
-                    <div class="action-buttons">
-                        <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+            <div class="profile-shell">
+                <div class="profile-topbar">
+                    <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+                </div>
+
+                <div class="profile-cover" aria-hidden="true"></div>
+
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar-wrap">
+                            <img class="profile-avatar" alt="Profile avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%231a1a2e'/%3E%3Ccircle cx='48' cy='38' r='18' fill='%2300ff88' fill-opacity='0.35'/%3E%3Cpath d='M20 86c6-18 18-26 28-26s22 8 28 26' fill='%2300d4ff' fill-opacity='0.25'/%3E%3C/svg%3E" />
+                            <div class="avatar-status" aria-hidden="true"><div class="status-dot"></div></div>
+                        </div>
+
+                        <div class="profile-head">
+                            <div class="profile-name-row">
+                                <h2 class="profile-username" id="profile-nickname">...</h2>
+                                <button id="profile-follow-btn" class="follow-btn" style="display:none;">Follow</button>
+                            </div>
+                            <div class="profile-subrow">
+                                <span class="profile-handle" id="profile-email">...</span>
+                            </div>
+
+                            <div class="profile-statsbar" role="group" aria-label="Profile stats">
+                                <button type="button" class="profile-stat" id="profile-followers-btn" aria-haspopup="dialog">
+                                    <span class="profile-stat-value" id="profile-followers-count">0</span>
+                                    <span class="profile-stat-label">Followers</span>
+                                </button>
+                                <button type="button" class="profile-stat" id="profile-following-btn" aria-haspopup="dialog">
+                                    <span class="profile-stat-value" id="profile-following-count">0</span>
+                                    <span class="profile-stat-label">Following</span>
+                                </button>
+                                <div class="profile-stat profile-stat-static" aria-label="Posts">
+                                    <span class="profile-stat-value" id="profile-posts-count">0</span>
+                                    <span class="profile-stat-label">Posts</span>
+                                </div>
+                            </div>
+
+                            <div class="profile-meta">
+                                <span class="profile-chip" id="profile-fullname">...</span>
+                                <span class="profile-chip" id="profile-age">Age: ...</span>
+                                <span class="profile-chip" id="profile-gender">Gender: ...</span>
+                            </div>
+                        </div>
                     </div>
+                </div>
+
+                <div class="profile-content">
+                    <div class="profile-section">
+                        <div class="profile-section-header">
+                            <h3 class="profile-section-title">Posts</h3>
+                        </div>
+                        <div id="profile-posts" class="profile-post-grid"></div>
+                    </div>
+
+                    <div id="profile-error" class="error-message"></div>
                 </div>
             </div>
 
-            <div class="features-panel profile-main-card">
-                <div class="profile-info">
-                    <div class="avatar-container">
-                        <img class="profile-avatar" alt="Profile avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%231a1a2e'/%3E%3Ccircle cx='48' cy='38' r='18' fill='%2300ff88' fill-opacity='0.35'/%3E%3Cpath d='M20 86c6-18 18-26 28-26s22 8 28 26' fill='%2300d4ff' fill-opacity='0.25'/%3E%3C/svg%3E" />
-                        <div class="avatar-status"><div class="status-dot"></div></div>
+            <!-- Followers / Following modal -->
+            <div id="profile-list-modal" class="profile-modal-overlay" style="display:none;" aria-hidden="true">
+                <div class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+                    <div class="profile-modal-header">
+                        <h3 id="profile-modal-title" class="profile-modal-title">List</h3>
+                        <button type="button" id="profile-modal-close" class="profile-modal-close">Close</button>
                     </div>
-
-                    <div class="profile-identity">
-                        <h3 class="profile-username" id="profile-nickname">...</h3>
-                        <div class="profile-role" id="profile-email">...</div>
-                        <div class="profile-stats">
-                            <span class="stat-chip" id="profile-age">Age: ...</span>
-                            <span class="stat-chip" id="profile-gender">Gender: ...</span>
-                        </div>
-                    </div>
+                    <div id="profile-modal-body" class="profile-modal-body"></div>
                 </div>
-
-                <div class="profile-details">
-                    <div class="detail-item">
-                        <div class="detail-header">
-                            <div class="detail-icon">📛</div>
-                            <p class="detail-title">Full Name</p>
-                        </div>
-                        <p class="detail-value" id="profile-fullname">...</p>
-                    </div>
-                </div>
-
-                <div id="profile-error" class="error-message"></div>
             </div>
         </div>
     </div>

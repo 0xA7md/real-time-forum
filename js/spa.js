@@ -152,7 +152,7 @@ async function updateAuthUI() {
     if (profileLink) profileLink.style.display = 'none';
 }
 
-async function loadProfilePage() {
+async function loadProfilePage(targetUserId) {
     const errEl = document.getElementById('profile-error');
     if (errEl) errEl.textContent = '';
 
@@ -161,70 +161,142 @@ async function loadProfilePage() {
     const ageEl = document.getElementById('profile-age');
     const genderEl = document.getElementById('profile-gender');
     const fullnameEl = document.getElementById('profile-fullname');
+    const followersCountEl = document.getElementById('profile-followers-count');
+    const followingCountEl = document.getElementById('profile-following-count');
+    const postsCountEl = document.getElementById('profile-posts-count');
+    const followersBtn = document.getElementById('profile-followers-btn');
+    const followingBtn = document.getElementById('profile-following-btn');
+    const postsEl = document.getElementById('profile-posts');
+    const followBtn = document.getElementById('profile-follow-btn');
 
-    // Default placeholders
+    const modalOverlay = document.getElementById('profile-list-modal');
+    const modalTitle = document.getElementById('profile-modal-title');
+    const modalBody = document.getElementById('profile-modal-body');
+    const modalClose = document.getElementById('profile-modal-close');
+
     if (nicknameEl && nicknameEl.textContent.trim() === '...') {
         nicknameEl.textContent = localStorage.getItem('loggedInUser') || '—';
     }
 
     try {
-        // First: try session endpoint to see if it returns user data directly
-        const sess = await fetch(apiUrl('/api/session'), { method: 'GET', credentials: 'include' });
-        if (sess.ok) {
-            const ct = sess.headers.get('content-type') || '';
-            if (ct.includes('application/json')) {
-                const s = await sess.json();
-                const u = s.user || s.User || s;
-                const nick = u.nickname ?? u.Nickname ?? u.username ?? u.Username;
-                if (nick && nicknameEl) nicknameEl.textContent = nick;
+        const qs = targetUserId ? `?userId=${encodeURIComponent(targetUserId)}` : '';
+        const res = await fetch(apiUrl(`/api/profile${qs}`), { method: 'GET', credentials: 'include' });
+        if (!res.ok) throw new Error('Failed to load profile');
+        const u = await res.json();
 
-                // If session already provides profile fields, fill them and return.
-                const email = u.email ?? u.Email;
-                const age = u.age ?? u.Age;
-                const gender = u.gender ?? u.Gender;
-                const first = u.first_name ?? u.firstName ?? u.FirstName ?? '';
-                const last = u.last_name ?? u.lastName ?? u.LastName ?? '';
-                const full = `${first} ${last}`.trim();
+        const followersList = Array.isArray(u.followers) ? u.followers : [];
+        const followingList = Array.isArray(u.following) ? u.following : [];
 
-                if (emailEl && email) emailEl.textContent = email;
-                if (ageEl && age != null) ageEl.textContent = `Age: ${age}`;
-                if (genderEl && gender) genderEl.textContent = `Gender: ${gender}`;
-                if (fullnameEl && full) fullnameEl.textContent = full;
+        let escHandler = null;
 
-                // If any of these were present, we consider it loaded
-                if (email || age != null || gender || full) return;
+        function closeListModal() {
+            if (!modalOverlay) return;
+            modalOverlay.style.display = 'none';
+            modalOverlay.setAttribute('aria-hidden', 'true');
 
-                // Otherwise continue to try a dedicated profile endpoint.
+            if (escHandler) {
+                document.removeEventListener('keydown', escHandler);
+                escHandler = null;
             }
         }
 
-        // Second: attempt common profile endpoints on same-origin
-        const candidates = ['/api/profile', '/api/user/profile', '/api/users/profile', '/api/me/profile', '/api/userinfo'];
-        let lastRes;
-        for (const p of candidates) {
-            lastRes = await fetch(apiUrl(p), { method: 'GET', credentials: 'include' });
-            if (lastRes.ok) {
-                const u = await lastRes.json();
-                if (nicknameEl) nicknameEl.textContent = u.nickname ?? u.Nickname ?? u.username ?? u.Username ?? nicknameEl.textContent;
-                if (emailEl) emailEl.textContent = u.email ?? u.Email ?? emailEl.textContent;
-                if (ageEl) ageEl.textContent = `Age: ${u.age ?? u.Age ?? '—'}`;
-                if (genderEl) genderEl.textContent = `Gender: ${u.gender ?? u.Gender ?? '—'}`;
-                const first = u.first_name ?? u.firstName ?? u.FirstName ?? '';
-                const last = u.last_name ?? u.lastName ?? u.LastName ?? '';
-                const full = `${first} ${last}`.trim();
-                if (fullnameEl) fullnameEl.textContent = full || fullnameEl.textContent;
-                return;
+        function openListModal(title, list) {
+            if (!modalOverlay || !modalTitle || !modalBody) return;
+            modalTitle.textContent = title;
+            modalBody.innerHTML = '';
+
+            if (!escHandler) {
+                escHandler = (e) => {
+                    if (e.key === 'Escape') closeListModal();
+                };
+                document.addEventListener('keydown', escHandler);
+            }
+
+            if (!list || list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'profile-modal-empty';
+                empty.textContent = `No ${title.toLowerCase()} yet.`;
+                modalBody.appendChild(empty);
+            } else {
+                list.forEach((p) => {
+                    const row = document.createElement('button');
+                    row.type = 'button';
+                    row.className = 'profile-modal-row';
+                    row.innerHTML = `
+                        <span class="profile-modal-avatar" aria-hidden="true"></span>
+                        <span class="profile-modal-name">@${(p.nickname || '').toString()}</span>
+                        <span class="profile-modal-action">View</span>
+                    `;
+                    row.addEventListener('click', () => {
+                        closeListModal();
+                        if (p.id) navigate(`/profile?user=${encodeURIComponent(p.id)}`, 'profile-page');
+                    });
+                    modalBody.appendChild(row);
+                });
+            }
+
+            modalOverlay.style.display = 'flex';
+            modalOverlay.setAttribute('aria-hidden', 'false');
+        }
+
+        // Wire modal close controls
+        if (modalClose) modalClose.onclick = () => closeListModal();
+        if (modalOverlay) {
+            modalOverlay.onclick = (e) => {
+                if (e.target === modalOverlay) closeListModal();
+            };
+        }
+
+        if (nicknameEl) nicknameEl.textContent = u.nickname || '—';
+        if (emailEl) emailEl.textContent = u.email || '—';
+        if (ageEl) ageEl.textContent = `Age: ${u.age ?? '—'}`;
+        if (genderEl) genderEl.textContent = `Gender: ${u.gender || '—'}`;
+        if (fullnameEl) {
+            const full = `${u.first_name || ''} ${u.last_name || ''}`.trim();
+            fullnameEl.textContent = full || '—';
+        }
+
+        if (followersCountEl) followersCountEl.textContent = u.followers_count ?? 0;
+        if (followingCountEl) followingCountEl.textContent = u.following_count ?? 0;
+        if (postsCountEl) postsCountEl.textContent = (u.posts || []).length;
+
+        if (followersBtn) {
+            followersBtn.onclick = () => openListModal('Followers', followersList);
+        }
+
+        if (followingBtn) {
+            followingBtn.onclick = () => openListModal('Following', followingList);
+        }
+
+        if (postsEl) {
+            postsEl.innerHTML = '';
+            (u.posts || []).forEach((p) => {
+                const card = document.createElement('div');
+                card.className = 'profile-post-card';
+                card.innerHTML = `
+                    <div class="profile-post-title">${p.title}</div>
+                    <p class="profile-post-meta">${p.category || 'General'} · ${new Date(p.created_at).toLocaleString()}</p>
+                    <p class="profile-post-snippet">${p.content.slice(0, 160)}${p.content.length > 160 ? '…' : ''}</p>
+                `;
+                postsEl.appendChild(card);
+            });
+            if (!postsEl.children.length) {
+                const empty = document.createElement('p');
+                empty.className = 'muted';
+                empty.textContent = 'No posts yet';
+                postsEl.appendChild(empty);
             }
         }
 
-        const status = lastRes ? lastRes.status : 'unknown';
-        const body = lastRes ? await lastRes.text().catch(() => '') : '';
-        throw new Error(`Profile endpoint not found. Tried: ${candidates.join(', ')}. Last status: ${status}. ${body}`);
+        if (followBtn) {
+            followBtn.style.display = u.is_self ? 'none' : 'inline-flex';
+            followBtn.dataset.userId = u.id;
+            followBtn.textContent = u.is_following ? 'Following' : 'Follow';
+            followBtn.classList.toggle('is-following', !!u.is_following);
+        }
     } catch (e) {
         console.error('loadProfilePage error:', e);
-        if (errEl) {
-            errEl.textContent = e?.message || 'Failed to load profile.';
-        }
+        if (errEl) errEl.textContent = e?.message || 'Failed to load profile.';
     }
 }
 
@@ -292,7 +364,9 @@ async function route() {
 
         showPage('profile-page');
         await updateAuthUI();
-        await loadProfilePage();
+        const params = new URLSearchParams(location.search);
+        const targetUserId = params.get('user');
+        await loadProfilePage(targetUserId);
         return;
     }
 
@@ -311,6 +385,36 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update UI on page load
     updateAuthUI();
 
+    // Follow button
+    const followBtn = document.getElementById('profile-follow-btn');
+    if (followBtn) {
+        followBtn.addEventListener('click', async () => {
+            const targetId = followBtn.dataset.userId;
+            if (!targetId) return;
+            const currentlyFollowing = followBtn.classList.contains('is-following');
+            followBtn.disabled = true;
+            try {
+                const res = await fetch(apiUrl('/api/follow'), {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target_id: Number(targetId), action: currentlyFollowing ? 'unfollow' : 'follow' }),
+                });
+                if (!res.ok) throw new Error('Follow failed');
+                const data = await res.json();
+                followBtn.classList.toggle('is-following', !!data.is_following);
+                followBtn.textContent = data.is_following ? 'Following' : 'Follow';
+                const followersCountEl = document.getElementById('profile-followers-count');
+                if (followersCountEl && data.followers_count != null) followersCountEl.textContent = data.followers_count;
+            } catch (err) {
+                console.error(err);
+                alert('Unable to update follow status');
+            } finally {
+                followBtn.disabled = false;
+            }
+        });
+    }
+
     // Attach handlers to logo
     const logo = document.getElementById('app-logo');
     if (logo) {
@@ -327,6 +431,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // (Create-post preview removed)
 
     // Apply guest mode UI only if not authenticated
     isAuthenticated().then((ok) => {
