@@ -51,13 +51,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // If backend returns nickname, store it; otherwise fall back to identifier.
+            // Prefer server nickname to avoid showing email in header
             let nickname = '';
             try {
                 const data = await res.json();
                 nickname = data?.nickname || '';
             } catch {
                 // ignore non-json response
+            }
+
+            if (!nickname) {
+                try {
+                    const me = await fetch(`${location.protocol}//${location.host}/api/user/me`, { method: 'GET', credentials: 'include' });
+                    if (me.ok) {
+                        const u = await me.json();
+                        nickname = u.nickname || u.Nickname || '';
+                    }
+                } catch {
+                    // ignore
+                }
             }
 
             localStorage.setItem('loggedInUser', nickname || identifier);

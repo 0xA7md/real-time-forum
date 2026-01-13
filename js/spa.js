@@ -130,16 +130,12 @@ async function updateAuthUI() {
         if (registerLink) registerLink.style.display = 'none';
         if (profileLink) profileLink.style.display = onProfile ? 'none' : 'flex';
 
-        const stored = localStorage.getItem('loggedInUser');
-        if (userNicknameSpan) userNicknameSpan.textContent = stored || 'User';
-
-        if (!stored) {
+            // Always refresh nickname from server so we don't display email identifiers.
             try {
                 // Use the same endpoint list as profile loader (some backends differ)
                 let me = await fetch(apiUrl('/api/user/me'), { method: 'GET', credentials: 'include' });
                 if (!me.ok) me = await fetch(apiUrl('/api/profile'), { method: 'GET', credentials: 'include' });
                 if (!me.ok) me = await fetch(apiUrl('/api/me'), { method: 'GET', credentials: 'include' });
-                // Added common variants
                 if (!me.ok) me = await fetch(apiUrl('/api/user'), { method: 'GET', credentials: 'include' });
                 if (!me.ok) me = await fetch(apiUrl('/api/user/get'), { method: 'GET', credentials: 'include' });
                 if (!me.ok) me = await fetch(apiUrl('/api/profile/get'), { method: 'GET', credentials: 'include' });
@@ -147,13 +143,21 @@ async function updateAuthUI() {
                 if (me.ok) {
                     const u = await me.json();
                     const nick = u.nickname ?? u.Nickname ?? u.NickName ?? u.username ?? u.Username ?? u.name ?? u.Name;
-                    if (nick && userNicknameSpan) userNicknameSpan.textContent = nick;
-                    if (nick) localStorage.setItem('loggedInUser', nick);
+                    if (nick) {
+                        localStorage.setItem('loggedInUser', nick);
+                        if (userNicknameSpan) userNicknameSpan.textContent = nick;
+                    } else {
+                        const stored = localStorage.getItem('loggedInUser');
+                        if (userNicknameSpan) userNicknameSpan.textContent = stored || 'User';
+                    }
+                } else {
+                    const stored = localStorage.getItem('loggedInUser');
+                    if (userNicknameSpan) userNicknameSpan.textContent = stored || 'User';
                 }
             } catch {
-                // ignore
+                const stored = localStorage.getItem('loggedInUser');
+                if (userNicknameSpan) userNicknameSpan.textContent = stored || 'User';
             }
-        }
 
         // Warm up realtime socket for authenticated users (presence + reactions)
         if (typeof window.initReactionsSocket === 'function') {
@@ -541,7 +545,21 @@ async function route() {
         return;
     }
 
-    if (path === '/home' || path === '/newpost') {
+    if (path === '/home') {
+        const ok = await isAuthenticated();
+        if (!ok && !isGuestMode()) {
+            history.replaceState({}, '', '/login');
+            showPage('login-page');
+            await updateAuthUI();
+            return;
+        }
+
+        showPage('home-page');
+        await updateAuthUI();
+        return;
+    }
+
+    if (path === '/newpost') {
         const ok = await isAuthenticated();
         if (!ok) {
             history.replaceState({}, '', '/login');
@@ -550,7 +568,7 @@ async function route() {
             return;
         }
 
-        showPage(path === '/home' ? 'home-page' : 'newpost-page');
+        showPage('newpost-page');
         await updateAuthUI();
         return;
     }

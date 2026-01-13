@@ -22,6 +22,7 @@
                 <span id="current-user" class="current-user" style="display:none;">
                     Logged in as <strong id="user-username"></strong>
                 </span>
+                <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;" id="top-create-post">+ Create Post</a>
                 <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;" id="login-link">Login</a>
                 <a href="/register" class="login-btn" onclick="navigate('/register', 'register-page'); return false;" id="register-link">Register</a>
                 <a href="/profile" class="login-btn" onclick="navigate('/profile','profile-page'); return false;" id="profile-link" style="display:none;">Profile</a>
@@ -306,7 +307,6 @@
                 <p class="home-subtitle">Join the conversation</p>
 
                 <div class="home-header-actions">
-                    <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;">+ Create Post</a>
                 </div>
 
                 <div class="home-controls" role="region" aria-label="Post filter and sort">
