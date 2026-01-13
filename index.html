@@ -38,6 +38,7 @@
                 <div class="cta-group">
                     <a href="/login" class="cta-primary" onclick="navigate('/login','login-page'); return false;">Login</a>
                     <a href="/register" class="cta-secondary" onclick="navigate('/register', 'register-page'); return false;">Create account</a>
+                    <button type="button" class="cta-secondary" onclick="continueAsGuest();">Continue as guest</button>
                 </div>
             </div>
 
@@ -131,6 +132,8 @@
                     <button type="submit" class="register-submit-btn">Create Account</button>
                 </form>
 
+                <button type="button" class="guest-btn" onclick="continueAsGuest();">Continue as guest</button>
+
                 <p id="register-error" class="error-message"></p>
             </div>
         </div>
@@ -154,6 +157,9 @@
                     </div>
                     <button type="submit" class="login-submit-btn">Login</button>
                 </form>
+
+                <button type="button" class="guest-btn" onclick="continueAsGuest();">Continue as guest</button>
+
                 <p id="login-error" class="error-message"></p>
             </div>
         </div>
@@ -202,7 +208,40 @@
                 <div class="home-badge">Community</div>
                 <h2 class="home-page-title">Recent Discussions</h2>
                 <p class="home-subtitle">Join the conversation</p>
-                <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;">+ Create Post</a>
+
+                <div class="home-controls" role="region" aria-label="Post filter and sort">
+                    <div class="home-control-group">
+                        <label class="form-label" for="post-search">Search</label>
+                        <input id="post-search" class="form-input" type="search" placeholder="Search title/content..." />
+                    </div>
+
+                    <div class="home-control-group">
+                        <label class="form-label" for="post-filter-category">Category</label>
+                        <select id="post-filter-category" class="form-input">
+                            <option value="">All</option>
+                            <option value="general">General Discussion</option>
+                            <option value="technology">Technology</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="sports">Sports</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="home-control-group">
+                        <label class="form-label" for="post-sort">Sort</label>
+                        <select id="post-sort" class="form-input">
+                            <option value="newest" selected>Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="title_az">Title (A→Z)</option>
+                            <option value="title_za">Title (Z→A)</option>
+                        </select>
+                    </div>
+
+                    <button id="post-filter-reset" class="login-btn" type="button">Reset</button>
+
+                    <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;">+ Create Post</a>
+                </div>
             </div>
 
             <div id="posts-container" class="posts-container">

@@ -1,6 +1,9 @@
 // Home page functionality
 let postsLoaded = false;
 
+// Cache of posts for client-side filter/sort
+let __allPostsCache = [];
+
 document.addEventListener('DOMContentLoaded', () => {
     const homePageElement = document.getElementById('home-page');
     if (homePageElement) {
@@ -18,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+
+    __initHomeFilterSortUI();
 });
 
 function observePageChange() {
@@ -64,27 +69,17 @@ async function loadPosts() {
         const posts = await response.json();
         loadingSpinner.style.display = 'none';
 
-        if (!posts || posts.length === 0) {
-            postsContainer.innerHTML = '<div class="no-posts"><p>No posts yet. Be the first to create one!</p></div>';
+        __allPostsCache = Array.isArray(posts) ? posts : [];
+
+        if (!__allPostsCache || __allPostsCache.length === 0) {
+            __setPostsEmptyState('no-posts');
             return;
         }
 
-        // Display posts
-        posts.forEach(async (post) => {
-            const postElement = createPostElement(post);
-            postsContainer.appendChild(postElement);
+        // Render through filter/sort so initial view respects defaults
+        __applyHomeFilterSortAndRender();
 
-            // If backend doesn't provide a count, compute it client-side (best-effort)
-            const postId = post.PostID ?? post.PostId ?? post.postId;
-            const countSpan = postElement.querySelector('[data-comment-count]');
-            const provided = post.CommentsCount ?? post.commentsCount ?? post.comments_count ?? post.commentCount;
-            if (countSpan && (provided === undefined || provided === null)) {
-                if (typeof window.getCommentsCountForPost === 'function') {
-                    const c = await window.getCommentsCountForPost(postId);
-                    countSpan.textContent = String(c);
-                }
-            }
-        });
+        return;
     } catch (error) {
         console.error('Error loading posts:', error);
         loadingSpinner.style.display = 'none';
@@ -169,4 +164,163 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+function __getHomeControls() {
+    return {
+        searchEl: document.getElementById('post-search'),
+        categoryEl: document.getElementById('post-filter-category'),
+        sortEl: document.getElementById('post-sort'),
+        resetEl: document.getElementById('post-filter-reset'),
+        containerEl: document.getElementById('posts-container'),
+    };
+}
+
+function __normalizeText(v) {
+    return (v ?? '').toString().toLowerCase().trim();
+}
+
+function __extractPostText(post) {
+    // Support backend field names used in this project
+    const title = post?.Title ?? post?.title ?? post?.postTitle ?? '';
+    const content = post?.Content ?? post?.content ?? post?.body ?? post?.postContent ?? '';
+    return `${title} ${content}`;
+}
+
+function __extractPostCategory(post) {
+    return post?.Category ?? post?.category ?? post?.postCategory ?? '';
+}
+
+function __extractPostDateMs(post) {
+    const raw = post?.CreatedAt ?? post?.createdAt ?? post?.created_at ?? post?.timestamp ?? post?.date;
+    const ms = raw ? Date.parse(raw) : NaN;
+    return Number.isFinite(ms) ? ms : 0;
+}
+
+function __setPostsEmptyState(kind) {
+    const postsContainer = document.getElementById('posts-container');
+    if (!postsContainer) return;
+
+    if (kind === 'no-results') {
+        postsContainer.innerHTML = `
+            <div class="no-posts">
+                <p>No results match your search/filter.</p>
+                <p style="opacity:0.8; font-size:13px; margin-top:6px;">Try clearing the search, choosing "All" categories, or changing the sort.</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Default: empty feed
+    postsContainer.innerHTML = '<div class="no-posts"><p>No posts yet. Be the first to create one!</p></div>';
+}
+
+function __renderPostsList(list) {
+    const postsContainer = document.getElementById('posts-container');
+    if (!postsContainer) return;
+
+    postsContainer.innerHTML = '';
+
+    if (!list || list.length === 0) {
+        // If there are posts in cache, it's a "no results" case; otherwise it's "no posts".
+        __setPostsEmptyState((__allPostsCache?.length ?? 0) > 0 ? 'no-results' : 'no-posts');
+        return;
+    }
+
+    list.forEach((post) => {
+        const el = (typeof window.createPostElement === 'function')
+            ? window.createPostElement(post)
+            : (typeof createPostElement === 'function' ? createPostElement(post) : null);
+        if (el) postsContainer.appendChild(el);
+    });
+}
+
+function __applyHomeFilterSortAndRender() {
+    const { searchEl, categoryEl, sortEl } = __getHomeControls();
+    const q = __normalizeText(searchEl?.value);
+    const cat = (categoryEl?.value ?? '').toString();
+    const sort = (sortEl?.value ?? 'newest').toString();
+
+    let list = Array.isArray(__allPostsCache) ? [...__allPostsCache] : [];
+
+    if (cat) {
+        list = list.filter(p => __extractPostCategory(p) === cat);
+    }
+
+    if (q) {
+        list = list.filter(p => __normalizeText(__extractPostText(p)).includes(q));
+    }
+
+    if (sort === 'newest') {
+        list.sort((a, b) => __extractPostDateMs(b) - __extractPostDateMs(a));
+    } else if (sort === 'oldest') {
+        list.sort((a, b) => __extractPostDateMs(a) - __extractPostDateMs(b));
+    } else if (sort === 'title_az') {
+        list.sort((a, b) => (__normalizeText(a?.Title ?? a?.title ?? a?.postTitle ?? '')).localeCompare(__normalizeText(b?.Title ?? b?.title ?? b?.postTitle ?? '')));
+    } else if (sort === 'title_za') {
+        list.sort((a, b) => (__normalizeText(b?.Title ?? b?.title ?? b?.postTitle ?? '')).localeCompare(__normalizeText(a?.Title ?? a?.title ?? a?.postTitle ?? '')));
+    }
+
+    __renderPostsList(list);
+}
+
+function __initHomeFilterSortUI() {
+    const { searchEl, categoryEl, sortEl, resetEl } = __getHomeControls();
+    if (!searchEl || !categoryEl || !sortEl || !resetEl) return;
+
+    const handler = () => __applyHomeFilterSortAndRender();
+
+    searchEl.addEventListener('input', handler);
+    categoryEl.addEventListener('change', handler);
+    sortEl.addEventListener('change', handler);
+
+    resetEl.addEventListener('click', () => {
+        searchEl.value = '';
+        categoryEl.value = '';
+        sortEl.value = 'newest';
+        __applyHomeFilterSortAndRender();
+    });
+}
+
+// Hook into existing load flow: wrap the project post-loading function to cache posts.
+// If your file already has a "loadPosts" function, we decorate it.
+if (typeof loadPosts === 'function') {
+    const __origLoadPosts = loadPosts;
+    loadPosts = async function (...args) {
+        const result = await __origLoadPosts.apply(this, args);
+
+        // Try to capture posts from common patterns
+        // 1) if original returns an array
+        if (Array.isArray(result)) {
+            __allPostsCache = result;
+            __applyHomeFilterSortAndRender();
+            return result;
+        }
+
+        // 2) if original stored posts in a global
+        if (Array.isArray(window.posts)) {
+            __allPostsCache = window.posts;
+            __applyHomeFilterSortAndRender();
+        }
+
+        return result;
+    };
+}
+
+// If the project renders posts via a direct function call without returning data,
+// try to decorate a common render entry point as well.
+if (typeof renderPosts === 'function') {
+    const __origRenderPosts = renderPosts;
+    renderPosts = function (posts, ...rest) {
+        if (Array.isArray(posts)) __allPostsCache = posts;
+        return __origRenderPosts.call(this, posts, ...rest);
+    };
+}
+
+if (typeof displayPosts === 'function') {
+    const __origDisplayPosts = displayPosts;
+    displayPosts = function (posts, ...rest) {
+        if (Array.isArray(posts)) __allPostsCache = posts;
+        return __origDisplayPosts.call(this, posts, ...rest);
+    };
 }

@@ -19,6 +19,63 @@ async function isAuthenticated() {
     }
 }
 
+// Guest mode helpers
+function isGuestMode() {
+    return localStorage.getItem('guestMode') === 'true';
+}
+
+window.continueAsGuest = function continueAsGuest() {
+    // Clear any stale auth UI assumptions, but keep it minimal.
+    localStorage.setItem('guestMode', 'true');
+
+    // If your app stores a token/user, avoid clobbering it here.
+    // Guest mode just affects UI/permissions.
+
+    if (typeof navigate === 'function') {
+        navigate('/home', 'home-page');
+    } else {
+        history.pushState({}, '', '/home');
+    }
+
+    // Apply UI immediately if possible
+    if (typeof window.applyAuthUI === 'function') {
+        window.applyAuthUI();
+    }
+};
+
+// Expose for other scripts
+window.isGuestMode = isGuestMode;
+
+// Centralized UI toggles for auth vs guest
+window.applyAuthUI = function applyAuthUI() {
+    const isGuest = isGuestMode();
+
+    const loginLink = document.getElementById('login-link');
+    const registerLink = document.getElementById('register-link');
+    const profileLink = document.getElementById('profile-link');
+    const logoutBtn = document.getElementById('logout-btn');
+    const currentUser = document.getElementById('current-user');
+
+    // If user is logged in, existing app logic should override this.
+    // We only handle pure guest mode state here.
+    if (isGuest) {
+        if (currentUser) {
+            currentUser.style.display = 'inline-flex';
+            const nick = document.getElementById('user-nickname');
+            if (nick) nick.textContent = 'Guest';
+        }
+        if (loginLink) loginLink.style.display = 'inline-flex';
+        if (registerLink) registerLink.style.display = 'inline-flex';
+        if (profileLink) profileLink.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+    }
+
+    // Hide create-post for guest
+    document.querySelectorAll('.create-post-btn').forEach((el) => {
+        el.style.display = isGuest ? 'none' : '';
+    });
+};
+
 function updateAuthUI() {
     const loggedInUser = localStorage.getItem('loggedInUser');
     const currentUserSpan = document.getElementById('current-user');
@@ -176,6 +233,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 goHome();
             }
         });
+    }
+
+    // Apply guest mode UI if applicable
+    if (isGuestMode()) {
+        window.applyAuthUI();
     }
 
     // Initial routing

@@ -1,6 +1,22 @@
 // Post creation functionality
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('newpost-form');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+        if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
+            e.preventDefault();
+            const err = document.getElementById('newpost-error');
+            if (err) {
+                err.textContent = 'Guest mode: please login or register to create a post.';
+            }
+            if (typeof window.navigate === 'function') {
+                // keep user on page but allow going to login quickly
+            }
+            return;
+        }
+    }, true);
+
     if (form) {
         form.addEventListener('submit', handleCreatePost);
     }

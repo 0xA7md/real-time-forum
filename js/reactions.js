@@ -43,6 +43,20 @@ window.initReactionsSocket = function initReactionsSocket() {
     return reactionsSocket;
 }
 
+// Guard reactions in guest mode
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest && e.target.closest('[data-reaction-btn]');
+  if (!btn) return;
+
+  if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof window.navigate === 'function') {
+      window.navigate('/login', 'login-page');
+    }
+  }
+}, true);
+
 window.attachReactionHandlers = function attachReactionHandlers(root = document) {
     root.querySelectorAll('[data-reaction-btn]').forEach((btn) => {
         if (btn.dataset.bound === '1') return;

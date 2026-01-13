@@ -14,6 +14,24 @@
         return;
     }
 
+    // Guard comment submission in guest mode
+    document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest && e.target.closest('.comment-submit');
+        if (!btn) return;
+
+        if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
+            e.preventDefault();
+            e.stopPropagation();
+            const errorEl = document.getElementById('comments-error') || document.getElementById('login-error');
+            if (errorEl) {
+                errorEl.textContent = 'Guest mode: please login or register to comment.';
+            }
+            if (typeof window.navigate === 'function') {
+                window.navigate('/login', 'login-page');
+            }
+        }
+    }, true);
+
     window.ensureCommentsUI = function ensureCommentsUI(postDiv, postId) {
         let wrap = postDiv.querySelector('[data-comments-wrap]');
         if (wrap) return wrap;

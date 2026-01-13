@@ -19,6 +19,7 @@
     --input-bg: rgba(255, 255, 255, 0.05);
     --input-border: rgba(255, 255, 255, 0.1);
     --input-focus: rgba(0, 255, 136, 0.3);
+    --header-height: 90px;
 }
 
 /* Fix over-scroll background */
@@ -426,6 +427,7 @@ header {
     border-bottom: 1px solid rgba(0, 255, 136, 0.1);
     position: relative;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    min-height: var(--header-height);
 }
 
 header::before {
@@ -559,6 +561,38 @@ header::before {
     box-shadow: 0 6px 20px rgba(255, 71, 87, 0.2);
 }
 
+/* Continue as guest button (login/register) */
+.guest-btn {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 44px;
+
+    background: transparent;
+    color: var(--text-primary);
+    padding: 12px 22px;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+
+.guest-btn:hover {
+    border-color: rgba(0, 255, 136, 0.5);
+    background: rgba(0, 255, 136, 0.08);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.15);
+}
+
+.guest-btn:focus {
+    outline: 2px solid #00ff88;
+    outline-offset: 2px;
+}
+
 /* Main Content (Landing Page) */
 .main-content {
     flex: 1;
@@ -573,7 +607,7 @@ header::before {
 }
 
 .hero-section {
-    max-width: 600px;
+    max-width: 640px;
 }
 
 .hero-badge {
@@ -589,6 +623,7 @@ header::before {
     color: var(--text-secondary);
     margin-bottom: 32px;
     backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }
 
 .hero-badge::before {
@@ -605,7 +640,8 @@ header::before {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    text-shadow: 0 18px 70px rgba(0, 255, 136, 0.12);
 }
 
 .hero-subtitle {
@@ -614,6 +650,7 @@ header::before {
     margin-bottom: 40px;
     line-height: 1.6;
     font-weight: 400;
+    max-width: 56ch;
 }
 
 .hero-stats {
@@ -645,6 +682,9 @@ header::before {
     display: flex;
     gap: 16px;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
 }
 
 .cta-primary {
@@ -664,6 +704,7 @@ header::before {
     box-shadow: 0 8px 25px rgba(0, 255, 136, 0.2);
     position: relative;
     overflow: hidden;
+    min-height: 46px;
 }
 
 .cta-primary::after {
@@ -705,6 +746,14 @@ header::before {
     align-items: center;
     gap: 8px;
     transition: all 0.3s ease;
+    min-height: 46px;
+    border-radius: 100px;
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+    justify-content: center;
+    gap: 10px;
 }
 
 .cta-secondary::before {
@@ -715,10 +764,22 @@ header::before {
 
 .cta-secondary:hover {
     color: var(--text-primary);
+    border-color: rgba(0, 255, 136, 0.45);
+    background: rgba(0, 255, 136, 0.08);
+    box-shadow: 0 10px 28px rgba(0, 255, 136, 0.12);
 }
 
 .cta-secondary:hover::before {
     transform: translateX(2px);
+}
+
+#landing-page button.cta-secondary {
+    opacity: 0.92;
+}
+
+#landing-page button.cta-secondary:focus {
+    outline: 2px solid #00ff88;
+    outline-offset: 2px;
 }
 
 /* Features Panel */
@@ -730,6 +791,8 @@ header::before {
     padding: 32px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    position: relative;
 }
 
 .features-panel::before {
@@ -743,6 +806,18 @@ header::before {
     opacity: 0.5;
 }
 
+.features-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 0%, rgba(0, 255, 136, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(0, 212, 255, 0.08), transparent 45%);
+    opacity: 0.9;
+}
+
 .features-header {
     font-size: 18px;
     font-weight: 700;
@@ -751,6 +826,7 @@ header::before {
     display: flex;
     align-items: center;
     gap: 8px;
+    letter-spacing: -0.01em;
 }
 
 .features-header::before {
@@ -761,7 +837,7 @@ header::before {
 .features-list {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 
 .feature-item {
@@ -769,14 +845,17 @@ header::before {
     align-items: flex-start;
     gap: 12px;
     padding: 16px;
-    border-radius: 12px;
-    transition: all 0.3s ease;
+    border-radius: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
     border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .feature-item:hover {
-    background: rgba(255, 255, 255, 0.02);
-    border-color: rgba(0, 255, 136, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(0, 255, 136, 0.22);
+    transform: translateY(-1px);
 }
 
 .feature-icon {
@@ -789,6 +868,7 @@ header::before {
     justify-content: center;
     font-size: 16px;
     flex-shrink: 0;
+    box-shadow: 0 10px 24px rgba(0, 255, 136, 0.10);
 }
 
 .feature-content h4 {
@@ -1078,11 +1158,579 @@ header::before {
     background: rgba(0, 255, 136, 0.08);
 }
 
+/* Home filter/sort controls */
+.home-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+
+  /* glass panel look to match cards/panels */
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 14px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.home-controls::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--primary-gradient);
+  opacity: 0.30;
+}
+
+.home-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.home-control-group .form-label {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.home-controls .form-input {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  color: var(--text-primary);
+  min-height: 40px; /* match header buttons */
+}
+
+.home-controls .form-input:hover {
+  border-color: rgba(0, 255, 136, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+#post-search.form-input {
+  min-width: 260px;
+}
+
+/* Match app focus glow */
+.home-controls .form-input:focus {
+  outline: none;
+  border-color: rgba(0, 255, 136, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.12);
+}
+
+/* Reset button alignment and sizing */
+#post-filter-reset.login-btn {
+  align-self: flex-end;
+  min-height: 40px;
+}
+
+/* Keep CTA aligned */
+.home-controls .create-post-btn {
+  align-self: flex-end;
+}
+
+/* Ensure selects match the register page look (themed select) */
+select.form-input {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+
+    padding-right: 42px; /* room for arrow */
+
+    background-image:
+        linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.65) 50%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.65) 50%, transparent 50%),
+        linear-gradient(to right, transparent, transparent);
+    background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 13px) calc(50% - 2px),
+        calc(100% - 2.8rem) 0.5rem;
+    background-size:
+        6px 6px,
+        6px 6px,
+        1px 1.6em;
+    background-repeat: no-repeat;
+}
+
+select.form-input:hover {
+    border-color: rgba(0, 255, 136, 0.35);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+select.form-input:focus {
+    outline: none;
+    border-color: rgba(0, 255, 136, 0.45);
+    background-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.12);
+}
+
+select.form-input option {
+    background: #0f1322;
+    color: var(--text-primary);
+}
+
+/* Replace overlapping breakpoints with a single consistent set */
+@media (max-width: 900px) {
+  #post-search.form-input { min-width: 220px; }
+}
+
+@media (max-width: 640px) {
+  .home-controls { align-items: stretch; }
+
+  .home-control-group {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .home-controls .form-input {
+    width: 100%;
+  }
+
+  #post-filter-reset.login-btn,
+  .home-controls .create-post-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 768px) {
     .home-page {
         padding: 20px 18px 120px 18px;
     }
     .home-page-title {
         font-size: 34px;
+    }
+}
+
+/* LOGIN + REGISTER full page layout */
+.login-content,
+.register-content {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    display: grid;
+    place-items: center;
+    padding: 24px 48px;
+    min-height: calc(100dvh - var(--header-height));
+}
+
+.login-form-container,
+.register-form-container {
+    width: min(560px, 100%);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 28px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-form-container::before,
+.register-form-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--primary-gradient);
+    opacity: 0.45;
+}
+
+.login-header,
+.register-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.login-title,
+.register-title {
+    font-size: 34px;
+    font-weight: 900;
+    line-height: 1.1;
+    margin: 12px 0 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #00ff88 55%, #00d4ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+}
+
+.login-subtitle,
+.register-subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.login-badge,
+.register-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    backdrop-filter: blur(10px);
+}
+
+.login-form,
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.register-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.login-form .form-input,
+.register-form .form-input {
+    width: 100%;
+    min-height: 44px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+}
+
+.login-form .form-input::placeholder,
+.register-form .form-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.login-form .form-input:focus,
+.register-form .form-input:focus {
+    outline: none;
+    border-color: rgba(0, 255, 136, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.12);
+}
+
+.login-submit-btn,
+.register-submit-btn {
+    background: var(--primary-gradient);
+    color: #000;
+    border: none;
+    border-radius: 100px;
+    padding: 14px 18px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 46px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 10px 28px rgba(0, 255, 136, 0.18);
+}
+
+.login-submit-btn:hover,
+.register-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(0, 255, 136, 0.26);
+    filter: brightness(1.03);
+}
+
+/* Ensure guest button aligns with auth submit buttons */
+.login-form-container .guest-btn,
+.register-form-container .guest-btn {
+    min-height: 46px;
+    border-radius: 100px;
+    font-weight: 800;
+}
+
+@media (max-width: 768px) {
+    .login-content,
+    .register-content {
+        padding: 18px;
+        min-height: calc(100dvh - var(--header-height));
+        align-items: center;
+    }
+
+    .login-form-container,
+    .register-form-container {
+        padding: 22px;
+        border-radius: 20px;
+    }
+
+    .register-form .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .login-title,
+    .register-title {
+        font-size: 28px;
+    }
+}
+
+/* LANDING PAGE (full) */
+#landing-page.main-content {
+    padding-top: 48px;
+    padding-bottom: 100px;
+    min-height: calc(100vh - 90px);
+    align-content: center;
+}
+
+/* Subtle glow behind hero area */
+#landing-page .hero-section {
+    position: relative;
+}
+
+#landing-page .hero-section::before {
+    content: '';
+    position: absolute;
+    inset: -60px -40px -60px -40px;
+    background:
+        radial-gradient(circle at 25% 30%, rgba(0, 255, 136, 0.10) 0%, transparent 55%),
+        radial-gradient(circle at 75% 70%, rgba(0, 212, 255, 0.10) 0%, transparent 55%);
+    filter: blur(18px);
+    opacity: 0.7;
+    z-index: -1;
+}
+
+/* Responsive landing layout */
+@media (max-width: 1100px) {
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 0 28px;
+    }
+
+    .features-panel {
+        max-width: 720px;
+        width: 100%;
+        margin: 0;
+    }
+
+    #landing-page .hero-section {
+        text-align: center;
+        margin: 0 auto;
+    }
+
+    #landing-page .hero-subtitle {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    #landing-page .cta-group {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 640px) {
+    #landing-page.main-content {
+        padding-top: 22px;
+        padding-bottom: 120px;
+    }
+
+    .hero-section h1 {
+        font-size: 42px;
+    }
+
+    .hero-subtitle {
+        font-size: 16px;
+    }
+
+    .cta-group {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cta-primary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    #landing-page .cta-group a.cta-secondary,
+    #landing-page .cta-group button.cta-secondary {
+        justify-content: center;
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 100px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    #landing-page .cta-group a.cta-secondary:hover,
+    #landing-page .cta-group button.cta-secondary:hover {
+        border-color: rgba(0, 255, 136, 0.45);
+        background: rgba(0, 255, 136, 0.08);
+    }
+
+    #landing-page a.cta-secondary,
+    #landing-page button.cta-secondary {
+        width: 100%;
+    }
+}
+
+/* Reduce motion preference */
+@media (prefers-reduced-motion: reduce) {
+    #landing-page .feature-item,
+    #landing-page .cta-primary,
+    #landing-page a.cta-secondary,
+    #landing-page button.cta-secondary {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+/* ==============================
+   LOGIN / REGISTER ENHANCEMENTS
+   ============================== */
+
+/* Soft accent glow behind auth cards */
+.login-content,
+.register-content {
+    position: relative;
+}
+
+.login-content::before,
+.register-content::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(0, 255, 136, 0.10) 0%, transparent 55%),
+        radial-gradient(circle at 70% 70%, rgba(0, 212, 255, 0.10) 0%, transparent 55%);
+    filter: blur(18px);
+    opacity: 0.7;
+    z-index: 0;
+}
+
+.login-form-container,
+.register-form-container {
+    z-index: 1;
+}
+
+/* Slightly stronger separation for auth headers */
+.login-header,
+.register-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Make labels a bit clearer and consistent */
+.login-form .form-label,
+.register-form .form-label {
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 700;
+}
+
+/* Field hover polish */
+.login-form .form-input:hover,
+.register-form .form-input:hover {
+    border-color: rgba(0, 255, 136, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* Auth error text spacing */
+#login-error,
+#register-error {
+    margin-top: 12px;
+}
+
+/* Make the guest button clearly secondary but cohesive */
+.login-form-container .guest-btn,
+.register-form-container .guest-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.login-form-container .guest-btn:hover,
+.register-form-container .guest-btn:hover {
+    border-color: rgba(0, 212, 255, 0.45);
+    background: rgba(0, 212, 255, 0.08);
+    box-shadow: 0 10px 28px rgba(0, 212, 255, 0.12);
+}
+
+.login-form-container .guest-btn:focus,
+.register-form-container .guest-btn:focus {
+    outline: 2px solid #00d4ff;
+    outline-offset: 2px;
+}
+
+/* Subtle active press */
+.login-submit-btn:active,
+.register-submit-btn:active,
+.login-form-container .guest-btn:active,
+.register-form-container .guest-btn:active {
+    transform: translateY(0px);
+}
+
+/* Better spacing for the register grid on wide screens */
+@media (min-width: 900px) {
+    .register-form .form-row {
+        gap: 16px;
+    }
+}
+
+/* Auth error messages (Login/Register) */
+#login-error.error-message,
+#register-error.error-message {
+    display: none; /* shown when text is set */
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+
+    background: rgba(255, 71, 87, 0.10);
+    border: 1px solid rgba(255, 71, 87, 0.35);
+    color: #ffb3ba;
+
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 600;
+
+    box-shadow: 0 10px 30px rgba(255, 71, 87, 0.10);
+    backdrop-filter: blur(14px);
+    position: relative;
+}
+
+#login-error.error-message::before,
+#register-error.error-message::before {
+    content: '⚠';
+    margin-right: 10px;
+    color: #ff4757;
+}
+
+/* When JS sets text content, the element becomes visible */
+#login-error.error-message:not(:empty),
+#register-error.error-message:not(:empty) {
+    display: block;
+    animation: authErrorPop 180ms ease-out;
+}
+
+@keyframes authErrorPop {
+    from {
+        transform: translateY(-4px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
     }
 }
