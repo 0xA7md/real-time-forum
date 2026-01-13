@@ -34,7 +34,6 @@
 
         const modal = document.createElement('div');
         modal.className = 'post-modal';
-
         modal.innerHTML = `
             <div class="post-modal-header">
                 <div>

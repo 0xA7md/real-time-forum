@@ -23,6 +23,11 @@ type wsMessage struct {
 	Online   bool   `json:"online,omitempty"` // For presence updates
 	// For post_created type
 	Post interface{} `json:"post,omitempty"`
+
+	// --- Direct messages ---
+	ToUserID   int         `json:"toUserId,omitempty"`
+	FromUserID int         `json:"fromUserId,omitempty"`
+	DM         interface{} `json:"dm,omitempty"`
 }
 
 var hub = newHub()
@@ -108,9 +113,19 @@ func (h *wsHub) run() {
 			h.mu.Unlock()
 			_ = c.Close()
 		case msg := <-h.pubCh:
-			for c := range h.clients {
+			h.mu.RLock()
+			for c, uid := range h.clients {
+				// DM messages are only for the receiver (and echo to sender)
+				if msg.Type == "dm_message" {
+					if msg.ToUserID != 0 {
+						if uid != msg.ToUserID && uid != msg.FromUserID {
+							continue
+						}
+					}
+				}
 				_ = c.WriteJSON(msg)
 			}
+			h.mu.RUnlock()
 		}
 	}
 }
@@ -138,6 +153,8 @@ func (h *wsHub) disconnectUser(userID int) {
 		h.remove(c)
 	}
 }
+
+
 
 // liveUserOnline returns true if the user has an active WebSocket connection.
 func liveUserOnline(userID int) bool {

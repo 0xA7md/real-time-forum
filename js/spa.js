@@ -90,6 +90,10 @@ window.applyAuthUI = function applyAuthUI() {
     const logoutBtn = document.getElementById('logout-btn');
     const currentUser = document.getElementById('current-user');
 
+    // Hide create-post on auth pages (landing/login/register) regardless of auth state
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const onAuthPage = path === '/' || path === '/login' || path === '/register';
+
     if (isGuest) {
         if (currentUser) {
             currentUser.style.display = 'inline-flex';
@@ -102,9 +106,9 @@ window.applyAuthUI = function applyAuthUI() {
         if (logoutBtn) logoutBtn.style.display = 'none';
     }
 
-    // Hide create-post for guest
+    // Hide create-post for guest OR on auth pages
     document.querySelectorAll('.create-post-btn').forEach((el) => {
-        el.style.display = isGuest ? 'none' : '';
+        el.style.display = (isGuest || onAuthPage) ? 'none' : '';
     });
 };
 
@@ -118,9 +122,18 @@ async function updateAuthUI() {
 
     const path = location.pathname.replace(/\/+$/, '') || '/';
     const onProfile = path === '/profile';
+    const onAuthPage = path === '/' || path === '/login' || path === '/register';
 
     // Always prefer server session state.
     const authed = await isAuthenticated();
+
+    // Keep Create Post hidden unless authenticated AND not on auth pages.
+    // (Also hide in guest mode.)
+    const hideCreatePost = !authed || isGuestMode() || onAuthPage;
+    document.querySelectorAll('.create-post-btn').forEach((el) => {
+        el.style.display = hideCreatePost ? 'none' : '';
+    });
+
     if (authed) {
         localStorage.removeItem('guestMode');
 

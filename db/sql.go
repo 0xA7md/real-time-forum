@@ -104,6 +104,19 @@ func createTables() {
 	);
 	CREATE INDEX IF NOT EXISTS idx_followers_followee ON followers(Followee_ID);
 	CREATE INDEX IF NOT EXISTS idx_followers_follower ON followers(Follower_ID);
+
+	-- Direct messages
+	CREATE TABLE IF NOT EXISTS direct_messages (
+		DM_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+		Sender_ID INTEGER NOT NULL,
+		Receiver_ID INTEGER NOT NULL,
+		Content TEXT NOT NULL,
+		Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+		FOREIGN KEY (Sender_ID) REFERENCES users(User_ID),
+		FOREIGN KEY (Receiver_ID) REFERENCES users(User_ID)
+	);
+	CREATE INDEX IF NOT EXISTS idx_dm_sender_receiver_id ON direct_messages(Sender_ID, Receiver_ID, DM_ID);
+	CREATE INDEX IF NOT EXISTS idx_dm_receiver_sender_id ON direct_messages(Receiver_ID, Sender_ID, DM_ID);
 	`
 	_, err := DB.Exec(query)
 	if err != nil {

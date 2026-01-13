@@ -38,10 +38,22 @@ func Server() {
 	http.HandleFunc("/api/following", api.FollowingListHandler)
 	http.HandleFunc("/api/react", api.ReactToPost)
 	http.HandleFunc("/api/comments", api.Comments)
+	http.HandleFunc("/api/users", api.UsersList)
+	// Direct messages
+	http.HandleFunc("/api/dm/users", api.DMUsers)
+	http.HandleFunc("/api/dm/history", api.DMHistory)
+	http.HandleFunc("/api/dm/send", api.DMSend)
 	http.HandleFunc("/ws", api.WS)
 
 	// SPA handler for all other routes
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// Block any unknown /api paths from falling through to the static file server
+		// (prevents directory listing like /api/)
+		if startsWith(r.URL.Path, "/api") {
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+
 		// Only serve index.html for GET requests that are not static files or API
 		if r.Method == http.MethodGet &&
 			r.URL.Path != "/style.css" &&
