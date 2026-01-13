@@ -113,6 +113,20 @@
         shell.style.display = visible ? 'grid' : 'none';
     }
 
+    function shouldShowChatForRoute() {
+        const p = (location.pathname || '').toLowerCase();
+        // Show chat only on home and profile
+        return p === '/' || p.includes('index.html') || p.includes('home') || p.includes('profile');
+    }
+
+    function updateChatVisibility() {
+        const authed = !!state.meUserId;
+        setVisible(authed && shouldShowChatForRoute());
+
+        // Also avoid leaving layout padding on pages that should not show chat
+        document.body.classList.toggle('chat-visible', authed && shouldShowChatForRoute());
+    }
+
     function renderUsers() {
         const box = document.getElementById('chat-users');
         if (!box) return;
@@ -407,22 +421,46 @@
 
         const me = await getMe();
         if (!me) {
+            // Logged out: hide + cleanup
             setVisible(false);
+            document.body.classList.remove('chat-visible');
+            state.activeUser = null;
+            state.users = [];
+
+            try {
+                if (state.socket) {
+                    state.socket.onmessage = null;
+                    state.socket.close();
+                }
+            } catch {}
+            state.socket = null;
+
             return;
         }
 
-        setVisible(true);
         bindUI();
         ensureSocket();
 
         await loadUsers();
 
-        // Keep visible across SPA navigation
-        window.addEventListener('popstate', () => setVisible(true));
+        // Initial + future SPA navigation
+        updateChatVisibility();
+        window.addEventListener('popstate', updateChatVisibility);
+        window.addEventListener('hashchange', updateChatVisibility);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         boot().catch((e) => console.error('chat boot error:', e));
+
+        // Re-check session on login/logout.
+        window.addEventListener('auth-changed', () => {
+            boot().catch((e) => console.error('chat re-boot error:', e));
+        });
+
+        // If you navigate with pushState, popstate won't fire.
+        window.addEventListener('navigation-changed', () => {
+            updateChatVisibility();
+        });
     });
 
     function showChatShell() {

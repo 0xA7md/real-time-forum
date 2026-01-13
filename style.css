@@ -3464,6 +3464,10 @@ select.form-input option {
 
 /* BODY PADDING FOR CHAT */
 body {
+    padding-left: 0;
+}
+
+body.chat-visible {
     padding-left: 400px;
 }
 

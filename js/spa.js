@@ -5,6 +5,13 @@ function showPage(pageId) {
     document.getElementById(pageId).style.display = 'block';
 }
 
+// Hide all pages ASAP to avoid initial flash before route() runs.
+(function hidePagesOnBoot() {
+    if (document.documentElement) {
+        document.documentElement.classList.add('app-booting');
+    }
+})();
+
 function navigate(path, pageId) {
     history.pushState({}, '', path);
     // Use the router so page-specific loaders (like profile) run.
@@ -519,6 +526,10 @@ function logout() {
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('guestMode');
         updateAuthUI();
+
+        // Let DM sidebar react immediately
+        window.dispatchEvent(new Event('auth-changed'));
+
         navigate('/login', 'login-page');
     }).catch(err => {
         console.error('Logout error:', err);
@@ -529,6 +540,10 @@ function logout() {
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('guestMode');
         updateAuthUI();
+
+        // Let DM sidebar react immediately
+        window.dispatchEvent(new Event('auth-changed'));
+
         navigate('/login', 'login-page');
     });
 }
