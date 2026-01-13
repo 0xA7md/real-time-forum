@@ -34,6 +34,10 @@ window.initReactionsSocket = function initReactionsSocket() {
             } else if (msg && msg.type === 'post_created') {
                 // New post created by another user
                 window.addNewPostToFeed(msg.post);
+            } else if (msg && (msg.type === 'presence' || msg.type === 'presence_update')) {
+                if (typeof window.handlePresenceUpdate === 'function') {
+                    window.handlePresenceUpdate(msg.userId, !!msg.online);
+                }
             }
         } catch (e) {
             console.warn('Bad WS message', e);
@@ -131,5 +135,12 @@ window.addNewPostToFeed = function addNewPostToFeed(post) {
         } else {
             postsContainer.appendChild(postElement);
         }
+    }
+}
+
+window.closeReactionsSocket = function closeReactionsSocket() {
+    if (reactionsSocket) {
+        try { reactionsSocket.close(); } catch (e) { /* ignore */ }
+        reactionsSocket = null;
     }
 }

@@ -2,11 +2,12 @@ package db
 
 import (
 	"errors"
-	"real-time-forum/auth"
 	"log"
 	"net/http"
+	"real-time-forum/auth"
 	"time"
 )
+
 func AddSession(identifier string) (http.Cookie, error) {
 	var userID int
 
@@ -40,9 +41,9 @@ func AddSession(identifier string) (http.Cookie, error) {
 		Name:     "Session_Token",
 		Value:    token,
 		Expires:  expires,
-		Path:     "/",                  
+		Path:     "/",
 		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,  
+		SameSite: http.SameSiteLaxMode,
 	}
 
 	return cookie, nil
@@ -77,7 +78,6 @@ func DeletePastSessions(identifier string) {
 	}
 }
 
-
 func ValidSession(value string) bool {
 	var expiry time.Time
 	var valid bool
@@ -95,3 +95,21 @@ func ValidSession(value string) bool {
 	return valid && time.Now().Before(expiry)
 }
 
+// IsUserOnline returns true if the user has any valid, unexpired session.
+func IsUserOnline(userID int) bool {
+	if userID <= 0 {
+		return false
+	}
+
+	var count int
+	err := DB.QueryRow(`
+		SELECT COUNT(1)
+		FROM sessions
+		WHERE User_ID = ? AND Valid = 1 AND Expires_At > ?
+	`, userID, time.Now()).Scan(&count)
+	if err != nil {
+		log.Println("IsUserOnline query error:", err)
+		return false
+	}
+	return count > 0
+}

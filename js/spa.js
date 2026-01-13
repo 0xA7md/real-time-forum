@@ -19,6 +19,31 @@ function apiUrl(path) {
     return path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
+// Track which profile is currently displayed to route live presence updates.
+let currentProfileUserId = null;
+
+function setProfileStatusUI(online) {
+    const statusPill = document.getElementById('profile-status-pill');
+    const statusDot = document.getElementById('profile-status-dot');
+
+    if (statusPill) {
+        statusPill.textContent = online ? 'Online' : 'Offline';
+        statusPill.classList.toggle('online', online);
+    }
+    if (statusDot) {
+        statusDot.classList.toggle('online', online);
+        statusDot.classList.toggle('offline', !online);
+    }
+}
+
+// Called from WebSocket presence messages.
+window.handlePresenceUpdate = function handlePresenceUpdate(userId, online) {
+    if (userId == null) return;
+    if (currentProfileUserId != null && Number(userId) === Number(currentProfileUserId)) {
+        setProfileStatusUI(!!online);
+    }
+};
+
 async function isAuthenticated() {
     try {
         const res = await fetch(apiUrl('/api/session'), { method: 'GET', credentials: 'include' });
@@ -130,6 +155,11 @@ async function updateAuthUI() {
             }
         }
 
+        // Warm up realtime socket for authenticated users (presence + reactions)
+        if (typeof window.initReactionsSocket === 'function') {
+            window.initReactionsSocket();
+        }
+
         return;
     }
 
@@ -161,6 +191,9 @@ async function loadProfilePage(targetUserId) {
     const ageEl = document.getElementById('profile-age');
     const genderEl = document.getElementById('profile-gender');
     const fullnameEl = document.getElementById('profile-fullname');
+    const statusPill = document.getElementById('profile-status-pill');
+    const statusDot = document.getElementById('profile-status-dot');
+    currentProfileUserId = null; // Clear the current profile user ID when loading a new profile
     const followersCountEl = document.getElementById('profile-followers-count');
     const followingCountEl = document.getElementById('profile-following-count');
     const postsCountEl = document.getElementById('profile-posts-count');
@@ -186,6 +219,8 @@ async function loadProfilePage(targetUserId) {
 
         const followersList = Array.isArray(u.followers) ? u.followers : [];
         const followingList = Array.isArray(u.following) ? u.following : [];
+
+        currentProfileUserId = u.id ?? u.User_ID ?? null;
 
         let escHandler = null;
 
@@ -259,6 +294,9 @@ async function loadProfilePage(targetUserId) {
         if (followersCountEl) followersCountEl.textContent = u.followers_count ?? 0;
         if (followingCountEl) followingCountEl.textContent = u.following_count ?? 0;
         if (postsCountEl) postsCountEl.textContent = (u.posts || []).length;
+
+        const online = !!u.online;
+        setProfileStatusUI(online);
 
         if (followersBtn) {
             followersBtn.onclick = () => openListModal('Followers', followersList);
@@ -458,6 +496,9 @@ async function loadProfilePage(targetUserId) {
 function logout() {
     // Call logout endpoint
     fetch(apiUrl('/api/logout'), { method: 'POST', credentials: 'include' }).then(() => {
+        if (typeof window.closeReactionsSocket === 'function') {
+            window.closeReactionsSocket();
+        }
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('guestMode');
         updateAuthUI();
@@ -465,6 +506,9 @@ function logout() {
     }).catch(err => {
         console.error('Logout error:', err);
         // Even on error, clear local state
+        if (typeof window.closeReactionsSocket === 'function') {
+            window.closeReactionsSocket();
+        }
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('guestMode');
         updateAuthUI();
@@ -474,6 +518,9 @@ function logout() {
 
 async function route() {
     const path = location.pathname.replace(/\/+$/, '') || '/';
+
+    // Unless viewing a profile, clear presence target to avoid stale updates.
+    currentProfileUserId = null;
 
     if (path === '/') {
         const ok = await isAuthenticated();

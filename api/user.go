@@ -94,6 +94,7 @@ func UserMe(w http.ResponseWriter, r *http.Request) {
 	followersList, _ := db.FollowersList(targetUser.User_ID)
 	followingList, _ := db.FollowingList(targetUser.User_ID)
 	posts, _ := db.GetPostsByUserID(targetUser.User_ID)
+	online := liveUserOnline(targetUser.User_ID)
 
 	response := map[string]any{
 		"id":              targetUser.User_ID,
@@ -107,6 +108,7 @@ func UserMe(w http.ResponseWriter, r *http.Request) {
 		"following_count": followingCount,
 		"is_self":         targetUser.User_ID == viewerID,
 		"is_following":    isFollowing,
+		"online":          online,
 		"followers":       simplifyUsers(followersList),
 		"following":       simplifyUsers(followingList),
 		"posts":           simplifyPosts(posts),

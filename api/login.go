@@ -54,14 +54,28 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Capture user before invalidating session so we can drop live sockets.
+	uid, _ := db.GetUserID(r)
+
+	cookie, err := r.Cookie("Session_Token")
+	if err == nil {
+		// Invalidate server-side session
+		db.DeleteSession(cookie.Value)
+	}
+
+	// Drop any active WebSocket connections for this user so presence flips offline immediately.
+	if uid > 0 {
+		hub.disconnectUser(uid)
+	}
+
 	// Clear session cookie by setting MaxAge to -1
-	cookie := &http.Cookie{
+	clearCookie := &http.Cookie{
 		Name:   "Session_Token",
 		Value:  "",
 		MaxAge: -1,
 		Path:   "/",
 	}
-	http.SetCookie(w, cookie)
+	http.SetCookie(w, clearCookie)
 
 	w.WriteHeader(http.StatusOK)
 }
