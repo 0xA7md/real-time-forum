@@ -49,9 +49,18 @@
             <div class="post-content" style="margin-bottom: 12px;">${escapeHtml(post.Content || '')}</div>
             <div class="post-footer" style="margin-bottom: 12px;">
                 <div class="post-reactions">
-                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="like">Like (<span data-reaction-count="likes">${escapeHtml(String(likes))}</span>)</button>
-                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="dislike">Dislike (<span data-reaction-count="dislikes">${escapeHtml(String(dislikes))}</span>)</button>
-                    <button class="reaction-btn" type="button" data-focus-post>Comments</button>
+                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="like" aria-label="Like" title="Like">
+                        <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 11v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3Zm2 10h8.2a3 3 0 0 0 2.96-2.5l1.1-7A3 3 0 0 0 20.3 8H14V5.2a2.2 2.2 0 0 0-3.9-1.4L9 5.2V21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="reaction-count" data-reaction-count="likes">${escapeHtml(String(likes))}</span>
+                    </button>
+                    <button class="reaction-btn" data-reaction-btn data-post-id="${escapeHtml(String(postId))}" data-reaction="dislike" aria-label="Dislike" title="Dislike">
+                        <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 13V3H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3Zm2-10h8.2a3 3 0 0 1 2.96 2.5l1.1 7A3 3 0 0 1 20.3 16H14v2.8a2.2 2.2 0 0 1-3.9 1.4L9 18.8V3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="reaction-count" data-reaction-count="dislikes">${escapeHtml(String(dislikes))}</span>
+                    </button>
                 </div>
             </div>
             <div data-modal-comments></div>
@@ -70,13 +79,6 @@
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
-
-        // Reactions inside modal
-        modal.querySelector('[data-focus-post]')?.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            modal.querySelector('[data-modal-comments]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
 
         if (typeof window.attachReactionHandlers === 'function') {
             window.attachReactionHandlers(modal);

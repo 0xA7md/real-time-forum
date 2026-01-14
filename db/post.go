@@ -6,16 +6,17 @@ import (
 )
 
 type Post struct {
-	PostID    int
-	UserID    int
-	Nickname  string
-	Title     string
-	Content   string
-	Category  string
-	CreatedAt string
-	UpdatedAt string
-	Likes     int
-	Dislikes  int
+	PostID        int
+	UserID        int
+	Nickname      string
+	Title         string
+	Content       string
+	Category      string
+	CreatedAt     string
+	UpdatedAt     string
+	Likes         int
+	Dislikes      int
+	CommentsCount int
 }
 
 func AddPost(userID int, title, content, category string) error {
@@ -42,7 +43,8 @@ func AddPost(userID int, title, content, category string) error {
 
 func GetAllPosts() ([]Post, error) {
 	rows, err := DB.Query(`
-		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At
+		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At,
+			(SELECT COUNT(1) FROM comments c WHERE c.post_id = p.Post_ID) AS comments_count
 		FROM posts p
 		JOIN users u ON u.User_ID = p.User_ID
 		ORDER BY p.Created_At DESC
@@ -56,7 +58,7 @@ func GetAllPosts() ([]Post, error) {
 	var posts []Post
 	for rows.Next() {
 		var post Post
-		if err := rows.Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt); err != nil {
+		if err := rows.Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt, &post.CommentsCount); err != nil {
 			log.Println("scan post error:", err)
 			continue
 		}
@@ -76,11 +78,12 @@ func GetAllPosts() ([]Post, error) {
 func GetPostByID(postID int) (*Post, error) {
 	var post Post
 	err := DB.QueryRow(`
-		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At
+		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At,
+			(SELECT COUNT(1) FROM comments c WHERE c.post_id = p.Post_ID) AS comments_count
 		FROM posts p
 		JOIN users u ON u.User_ID = p.User_ID
 		WHERE p.Post_ID = ?
-	`, postID).Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt)
+	`, postID).Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt, &post.CommentsCount)
 
 	if err != nil {
 		log.Println("query post error:", err)
@@ -92,7 +95,8 @@ func GetPostByID(postID int) (*Post, error) {
 
 func GetPostsByUserID(userID int) ([]Post, error) {
 	rows, err := DB.Query(`
-		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At
+		SELECT p.Post_ID, p.User_ID, u.Nickname, p.title, p.content, p.category, p.Created_At, p.Updated_At,
+			(SELECT COUNT(1) FROM comments c WHERE c.post_id = p.Post_ID) AS comments_count
 		FROM posts p
 		JOIN users u ON u.User_ID = p.User_ID
 		WHERE p.User_ID = ?
@@ -107,7 +111,7 @@ func GetPostsByUserID(userID int) ([]Post, error) {
 	var posts []Post
 	for rows.Next() {
 		var post Post
-		if err := rows.Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt); err != nil {
+		if err := rows.Scan(&post.PostID, &post.UserID, &post.Nickname, &post.Title, &post.Content, &post.Category, &post.CreatedAt, &post.UpdatedAt, &post.CommentsCount); err != nil {
 			log.Println("scan post error:", err)
 			continue
 		}

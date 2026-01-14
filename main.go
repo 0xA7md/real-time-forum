@@ -18,7 +18,7 @@ func main() {
 	http.HandleFunc("/api/session", api.SessionStatus)
 	http.HandleFunc("/api/posts/create", api.CreatePost)
 	http.HandleFunc("/api/posts/get", api.GetPosts)
-	http.HandleFunc("/api/reactions", api.Reactions)
+	http.HandleFunc("/api/react", api.ReactToPost)
 	http.HandleFunc("/api/comments", api.Comments)
 	http.HandleFunc("/api/user/me", api.UserMe)
 	http.HandleFunc("/api/profile", api.UserMe)

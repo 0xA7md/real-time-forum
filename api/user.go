@@ -135,15 +135,16 @@ func simplifyPosts(posts []db.Post) []map[string]any {
 	for _, p := range posts {
 		likes, dislikes, _ := db.GetReactionCounts(p.PostID)
 		result = append(result, map[string]any{
-			"id":         p.PostID,
-			"user_id":    p.UserID,
-			"nickname":   p.Nickname,
-			"title":      p.Title,
-			"content":    p.Content,
-			"category":   p.Category,
-			"created_at": p.CreatedAt,
-			"likes":      likes,
-			"dislikes":   dislikes,
+			"id":             p.PostID,
+			"user_id":        p.UserID,
+			"nickname":       p.Nickname,
+			"title":          p.Title,
+			"content":        p.Content,
+			"category":       p.Category,
+			"created_at":     p.CreatedAt,
+			"likes":          likes,
+			"dislikes":       dislikes,
+			"comments_count": p.CommentsCount,
 		})
 	}
 	return result

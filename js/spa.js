@@ -157,6 +157,8 @@ async function updateAuthUI() {
 
     const path = location.pathname.replace(/\/+$/, '') || '/';
     const onProfile = path === '/profile';
+    const params = new URLSearchParams(location.search);
+    const viewingOtherProfileByQuery = onProfile && !!params.get('user');
     const onAuthPage = path === '/' || path === '/login' || path === '/register';
 
     // Always prefer server session state.
@@ -176,7 +178,8 @@ async function updateAuthUI() {
         if (logoutBtn) logoutBtn.style.display = 'flex';
         if (loginLink) loginLink.style.display = 'none';
         if (registerLink) registerLink.style.display = 'none';
-        if (profileLink) profileLink.style.display = onProfile ? 'none' : 'flex';
+        // Keep Profile visible on other users' profiles so you can jump back to your own.
+        if (profileLink) profileLink.style.display = (onProfile && !viewingOtherProfileByQuery) ? 'none' : 'flex';
 
             // Always refresh nickname from server so we don't display email identifiers.
             try {
@@ -269,6 +272,13 @@ async function loadProfilePage(targetUserId) {
         const res = await fetch(apiUrl(`/api/profile${qs}`), { method: 'GET', credentials: 'include' });
         if (!res.ok) throw new Error('Failed to load profile');
         const u = await res.json();
+
+        // Global header: hide Profile link only on *your own* profile.
+        // When viewing someone else, keep it visible as a quick jump back.
+        const headerProfileLink = document.getElementById('profile-link');
+        if (headerProfileLink) {
+            headerProfileLink.style.display = u.is_self ? 'none' : 'flex';
+        }
 
         const followersList = Array.isArray(u.followers) ? u.followers : [];
         const followingList = Array.isArray(u.following) ? u.following : [];

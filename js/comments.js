@@ -1,4 +1,3 @@
-// filepath: /Users/ahmad/Desktop/real-time-forum/js/comments.js
 // Per-post comments UI (toggle, load, and submit)
 
 (function () {
@@ -180,6 +179,11 @@
 
             const comments = await res.json();
             const total = Array.isArray(comments) ? comments.length : 0;
+
+            // Keep the home feed counter in sync too
+            document.querySelectorAll(`.post-card[data-post-id="${String(postId)}"] [data-comment-count]`).forEach((el) => {
+                el.textContent = String(total);
+            });
             if (countEl) countEl.textContent = String(total);
 
             if (!comments || total === 0) {

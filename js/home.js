@@ -55,8 +55,8 @@ async function loadPosts() {
     postsContainer.innerHTML = '';
 
     try {
-        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
-        const response = await fetch(`${API_BASE}/api/posts/get`, {
+        const url = (typeof apiUrl === 'function') ? apiUrl('/api/posts/get') : '/api/posts/get';
+        const response = await fetch(url, {
             method: 'GET',
             credentials: 'include',
             headers: {
@@ -132,9 +132,24 @@ window.createPostElement = function createPostElement(post) {
         </div>
         <div class="post-footer">
             <div class="post-reactions">
-                <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="like">Like (<span data-reaction-count="likes">${likes}</span>)</button>
-                <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="dislike">Dislike (<span data-reaction-count="dislikes">${dislikes}</span>)</button>
-                <button class="reaction-btn" type="button" data-focus-post>Comments (<span data-comment-count>${commentsCount ?? 0}</span>)</button>
+                <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="like" aria-label="Like" title="Like">
+                    <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 11v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3Zm2 10h8.2a3 3 0 0 0 2.96-2.5l1.1-7A3 3 0 0 0 20.3 8H14V5.2a2.2 2.2 0 0 0-3.9-1.4L9 5.2V21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="reaction-count" data-reaction-count="likes">${likes}</span>
+                </button>
+                <button class="reaction-btn" data-reaction-btn data-post-id="${postId}" data-reaction="dislike" aria-label="Dislike" title="Dislike">
+                    <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 13V3H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3Zm2-10h8.2a3 3 0 0 1 2.96 2.5l1.1 7A3 3 0 0 1 20.3 16H14v2.8a2.2 2.2 0 0 1-3.9 1.4L9 18.8V3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="reaction-count" data-reaction-count="dislikes">${dislikes}</span>
+                </button>
+                <button class="reaction-btn" type="button" data-focus-post aria-label="Comments" title="Comments">
+                    <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7.8 19.5c.9-1 2-1.5 3.4-1.5h4.2c3 0 5.4-2.1 5.4-4.7V8.7C20.8 6.1 18.4 4 15.4 4H8.6C5.6 4 3.2 6.1 3.2 8.7v4.6c0 1.6.9 3 2.4 3.9V20a.9.9 0 0 0 1.5.7l.7-.7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="reaction-count" data-comment-count>${commentsCount ?? 0}</span>
+                </button>
             </div>
         </div>
     `;

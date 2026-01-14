@@ -44,7 +44,7 @@
         if (!box) return;
 
         const rows = Array.from(box.querySelectorAll('.chat-msg'));
-        const thresholdMs = 2 * 60 * 1000; // 2 minutes
+        const thresholdMs = 10 * 60 * 1000; // 10 minutes
 
         let prevSenderId = null;
         let prevMs = null;
