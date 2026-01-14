@@ -30,7 +30,45 @@
         if (!v) return '';
         const d = new Date(v);
         if (Number.isNaN(d.getTime())) return String(v);
-        return d.toLocaleString();
+        const now = new Date();
+        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+        const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (sameDay) return time;
+        const sameYear = d.getFullYear() === now.getFullYear();
+        const date = d.toLocaleDateString([], sameYear ? { month: 'short', day: '2-digit' } : { year: 'numeric', month: 'short', day: '2-digit' });
+        return `${date} · ${time}`;
+    }
+
+    function normalizeChatTimestamps() {
+        const box = document.getElementById('chat-messages');
+        if (!box) return;
+
+        const rows = Array.from(box.querySelectorAll('.chat-msg'));
+        const thresholdMs = 2 * 60 * 1000; // 2 minutes
+
+        let prevSenderId = null;
+        let prevMs = null;
+        let prevDayKey = null;
+
+        rows.forEach((row) => {
+            const senderId = row.dataset.senderId || null;
+            const ms = Number(row.dataset.createdAtMs || '0') || 0;
+            const dayKey = ms ? new Date(ms).toDateString() : '';
+
+            let hideTime = false;
+            if (prevSenderId && prevMs && senderId && ms) {
+                const closeInTime = Math.abs(ms - prevMs) <= thresholdMs;
+                const sameSender = String(senderId) === String(prevSenderId);
+                const sameDay = !!dayKey && dayKey === prevDayKey;
+                hideTime = sameSender && closeInTime && sameDay;
+            }
+
+            row.classList.toggle('chat-msg--compact-time', hideTime);
+
+            prevSenderId = senderId;
+            prevMs = ms;
+            prevDayKey = dayKey;
+        });
     }
 
     function throttle(fn, wait) {
@@ -68,63 +106,137 @@
     function ensureShell() {
         if (document.getElementById('chat-shell')) return;
 
-        const root = document.querySelector('.container') || document.body;
-        const shell = document.createElement('div');
+        const root = document.body;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'chat-overlay';
+        overlay.className = 'chat-overlay';
+
+        const shell = document.createElement('aside');
         shell.id = 'chat-shell';
         shell.className = 'chat-shell';
-        shell.style.display = 'none';
 
         shell.innerHTML = `
-            <div class="chat-sidebar" aria-label="Direct messages user list">
+            <div id="chat-users-screen" class="chat-screen chat-screen-users" aria-label="Direct messages user list">
                 <div class="chat-sidebar-head">
+                    <button type="button" class="chat-icon-btn" id="chat-close" aria-label="Close chat" title="Close">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
                     <div class="chat-title">Chat</div>
-                    <button type="button" class="login-btn" id="chat-refresh">Refresh</button>
+                    <button type="button" class="chat-icon-btn" id="chat-refresh" aria-label="Refresh users" title="Refresh">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
                 </div>
                 <div id="chat-users" class="chat-users"></div>
             </div>
-            <div class="chat-panel" aria-label="Direct messages panel">
-                <div id="chat-panel-empty" class="chat-empty">Select a user to start chatting</div>
-                <div id="chat-panel-active" class="chat-active" style="display:none;">
-                    <div class="chat-header">
-                        <div>
-                            <div id="chat-with" class="chat-with">@user</div>
-                            <div class="chat-with-sub">
+
+            <div id="chat-chat-screen" class="chat-screen chat-screen-chat" aria-label="Direct messages chat" style="display:none;">
+                <div class="chat-header">
+                    <button type="button" class="chat-icon-btn" id="chat-back" aria-label="Back to users" title="Back">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="chat-profile" id="chat-profile" aria-label="Open profile">
+                        <span id="chat-avatar" class="chat-avatar" aria-hidden="true">U</span>
+                        <span class="chat-profile-meta">
+                            <span id="chat-with" class="chat-with">@user</span>
+                            <span class="chat-with-sub">
                                 <span id="chat-status-dot" class="user-status-dot offline" aria-hidden="true"></span>
                                 <span id="chat-status-text" class="muted">Offline</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="chat-messages" class="chat-messages"></div>
-                    <form id="chat-form" class="chat-form">
-                        <input id="chat-input" class="form-input" type="text" placeholder="Type a message..." autocomplete="off" />
-                        <button id="chat-send" class="login-btn" type="submit">Send</button>
-                    </form>
-                    <div id="chat-error" class="error-message"></div>
+                            </span>
+                        </span>
+                    </button>
                 </div>
+
+                <div id="chat-messages" class="chat-messages"></div>
+
+                <form id="chat-form" class="chat-form">
+                    <input id="chat-input" class="form-input" type="text" placeholder="Type a message..." autocomplete="off" />
+                    <button id="chat-send" class="login-btn" type="submit">Send</button>
+                </form>
+                <div id="chat-error" class="error-message"></div>
             </div>
         `;
 
+        root.appendChild(overlay);
         root.appendChild(shell);
     }
 
-    function setVisible(visible) {
-        const shell = document.getElementById('chat-shell');
-        if (!shell) return;
-        shell.style.display = visible ? 'grid' : 'none';
+    function setTopButtonVisible(visible) {
+        const btn = document.getElementById('chat-top-btn');
+        if (!btn) return;
+        btn.style.display = visible ? 'inline-flex' : 'none';
     }
 
-    function shouldShowChatForRoute() {
-        const p = (location.pathname || '').toLowerCase();
-        // Show chat only on home and profile
-        return p === '/' || p.includes('index.html') || p.includes('home') || p.includes('profile');
+    function isDrawerOpen() {
+        return document.getElementById('chat-shell')?.classList.contains('open');
+    }
+
+    function openDrawer() {
+        const shell = document.getElementById('chat-shell');
+        const overlay = document.getElementById('chat-overlay');
+        if (!shell || !overlay) return;
+
+        // Lock background scroll (robust across browsers)
+        if (!document.body.classList.contains('chat-drawer-open')) {
+            const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            document.body.dataset.chatScrollY = String(scrollY);
+            document.body.classList.add('chat-drawer-open');
+            document.body.style.position = 'fixed';
+            document.body.style.top = `-${scrollY}px`;
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
+        }
+
+        shell.classList.add('open');
+        overlay.classList.add('open');
+    }
+
+    function closeDrawer() {
+        const shell = document.getElementById('chat-shell');
+        const overlay = document.getElementById('chat-overlay');
+        if (!shell || !overlay) return;
+        shell.classList.remove('open');
+        overlay.classList.remove('open');
+
+        // Restore scroll
+        const prev = Number(document.body.dataset.chatScrollY || '0') || 0;
+        document.body.classList.remove('chat-drawer-open');
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        delete document.body.dataset.chatScrollY;
+        window.scrollTo(0, prev);
+    }
+
+    function showUsersScreen() {
+        const users = document.getElementById('chat-users-screen');
+        const chat = document.getElementById('chat-chat-screen');
+        if (users) users.style.display = '';
+        if (chat) chat.style.display = 'none';
+    }
+
+    function showChatScreen() {
+        const users = document.getElementById('chat-users-screen');
+        const chat = document.getElementById('chat-chat-screen');
+        if (users) users.style.display = 'none';
+        if (chat) chat.style.display = '';
     }
 
     function updateChatVisibility() {
         const authed = !!state.meUserId;
-        setVisible(authed && shouldShowChatForRoute());
-
-        // Also avoid leaving layout padding on pages that should not show chat
-        document.body.classList.toggle('chat-visible', authed && shouldShowChatForRoute());
+        setTopButtonVisible(authed);
+        if (!authed) closeDrawer();
     }
 
     function renderUsers() {
@@ -140,9 +252,14 @@
         state.users.forEach((u) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'chat-user' + (state.activeUser && Number(state.activeUser.userId) === Number(u.userId) ? ' active' : '');
+            btn.className = 'chat-user' + (state.activeUser && Number(state.activeUser.userId) === Number(u.userId) ? ' active' : '') + (!u.online ? ' offline' : '');
+            btn.disabled = !u.online;
+            btn.title = u.online ? 'Open chat' : 'Offline';
+
+            const letter = (u.nickname || 'U').toString().trim().slice(0, 1).toUpperCase();
 
             btn.innerHTML = `
+                <span class="chat-user-avatar" aria-hidden="true">${escapeHtml(letter)}</span>
                 <span class="user-status-dot ${u.online ? 'online' : 'offline'}" aria-hidden="true"></span>
                 <span class="chat-user-meta">
                     <span class="chat-user-name">@${escapeHtml(u.nickname)}</span>
@@ -150,24 +267,28 @@
                 </span>
             `;
 
-            btn.addEventListener('click', () => openConversation(u));
+            btn.addEventListener('click', async () => {
+                if (!u.online) return;
+                try {
+                    await openConversation(u);
+                } catch {
+                    // handled by chat error UI
+                }
+            });
             box.appendChild(btn);
         });
     }
 
     function setActiveHeader(u) {
-        const empty = document.getElementById('chat-panel-empty');
-        const active = document.getElementById('chat-panel-active');
         const withEl = document.getElementById('chat-with');
         const dot = document.getElementById('chat-status-dot');
         const status = document.getElementById('chat-status-text');
+        const avatar = document.getElementById('chat-avatar');
         const input = document.getElementById('chat-input');
         const send = document.getElementById('chat-send');
 
-        if (empty) empty.style.display = 'none';
-        if (active) active.style.display = 'flex';
-
         if (withEl) withEl.textContent = `@${u.nickname}`;
+        if (avatar) avatar.textContent = (u.nickname || 'U').toString().trim().slice(0, 1).toUpperCase();
         if (dot) {
             dot.classList.toggle('online', !!u.online);
             dot.classList.toggle('offline', !u.online);
@@ -180,7 +301,19 @@
             input.disabled = disabled;
             input.placeholder = disabled ? 'Cannot message offline user' : 'Type a message...';
         }
-        if (send) send.disabled = disabled;
+        if (send) {
+            const v = (input?.value || '').trim();
+            send.disabled = disabled || !v;
+        }
+    }
+
+    function updateComposerState() {
+        const input = document.getElementById('chat-input');
+        const send = document.getElementById('chat-send');
+        if (!input || !send) return;
+        const v = (input.value || '').trim();
+        const online = !!state.activeUser?.online;
+        send.disabled = !online || !v;
     }
 
     function prependMessages(msgs) {
@@ -198,15 +331,18 @@
             const row = document.createElement('div');
             row.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
             row.dataset.msgId = String(m.id);
+            row.dataset.senderId = String(m.senderId ?? '');
+            row.dataset.createdAtMs = String(Date.parse(m.createdAt) || 0);
             row.innerHTML = `
                 <div class="chat-msg-head">
-                    <span class="chat-msg-user">${escapeHtml(m.senderNick || '')}</span>
                     <span class="chat-msg-date">${escapeHtml(formatDate(m.createdAt))}</span>
                 </div>
                 <div class="chat-bubble">${escapeHtml(m.content || '')}</div>
             `;
             box.insertBefore(row, box.firstChild);
         });
+
+        normalizeChatTimestamps();
 
         // keep scroll position stable when prepending
         const afterHeight = box.scrollHeight;
@@ -227,14 +363,17 @@
         const row = document.createElement('div');
         row.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
         row.dataset.msgId = String(m.id);
+        row.dataset.senderId = String(m.senderId ?? '');
+        row.dataset.createdAtMs = String(Date.parse(m.createdAt) || 0);
         row.innerHTML = `
             <div class="chat-msg-head">
-                <span class="chat-msg-user">${escapeHtml(m.senderNick || '')}</span>
                 <span class="chat-msg-date">${escapeHtml(formatDate(m.createdAt))}</span>
             </div>
             <div class="chat-bubble">${escapeHtml(m.content || '')}</div>
         `;
         box.appendChild(row);
+
+        normalizeChatTimestamps();
         
         // Always scroll to bottom when new message arrives
         setTimeout(() => {
@@ -259,6 +398,12 @@
     }
 
     async function openConversation(u) {
+        if (!u?.online) {
+            const err = document.getElementById('chat-error');
+            if (err) err.textContent = 'User is offline';
+            return;
+        }
+
         state.activeUser = { userId: u.userId, nickname: u.nickname, online: !!u.online };
         state.nextBeforeId = 0;
         state.hasMore = false;
@@ -268,6 +413,8 @@
 
         setActiveHeader(state.activeUser);
         renderUsers();
+
+        showChatScreen();
 
         const box = document.getElementById('chat-messages');
         if (box) {
@@ -311,6 +458,43 @@
         if (state.listenersBound) return;
         state.listenersBound = true;
 
+        const topBtn = document.getElementById('chat-top-btn');
+        if (topBtn) {
+            topBtn.addEventListener('click', async () => {
+                ensureShell();
+                openDrawer();
+                showUsersScreen();
+                try {
+                    await loadUsers();
+                } catch {}
+            });
+        }
+
+        const closeBtn = document.getElementById('chat-close');
+        if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+
+        const backBtn = document.getElementById('chat-back');
+        if (backBtn) backBtn.addEventListener('click', () => {
+            showUsersScreen();
+        });
+
+        const overlay = document.getElementById('chat-overlay');
+        if (overlay) overlay.addEventListener('click', closeDrawer);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isDrawerOpen()) closeDrawer();
+        });
+
+        const profileBtn = document.getElementById('chat-profile');
+        if (profileBtn) {
+            profileBtn.addEventListener('click', () => {
+                if (!state.activeUser?.userId) return;
+                if (typeof navigate === 'function') {
+                    navigate(`/profile?user=${encodeURIComponent(String(state.activeUser.userId))}`, 'profile-page');
+                }
+            });
+        }
+
         const refresh = document.getElementById('chat-refresh');
         if (refresh) refresh.addEventListener('click', () => loadUsers().catch(() => {}));
 
@@ -342,10 +526,7 @@
 
                 const input = document.getElementById('chat-input');
                 const content = (input?.value || '').trim();
-                if (!content) {
-                    if (err) err.textContent = 'Message cannot be empty';
-                    return;
-                }
+                if (!content) return;
 
                 try {
                     const res = await fetch(apiUrl('/api/dm/send'), {
@@ -365,10 +546,25 @@
                     // Backend broadcasts the new message over WebSocket; appending here would duplicate it.
                     if (input) input.value = '';
 
+                    updateComposerState();
+
                     // refresh user list order
                     loadUsers().catch(() => {});
                 } catch (e) {
                     if (err) err.textContent = e?.message || 'Failed to send message';
+                }
+            });
+        }
+
+        const input = document.getElementById('chat-input');
+        if (input) {
+            input.addEventListener('input', updateComposerState);
+            input.addEventListener('change', updateComposerState);
+            input.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                const v = (input.value || '').trim();
+                if (!v) {
+                    e.preventDefault();
                 }
             });
         }
@@ -422,8 +618,9 @@
         const me = await getMe();
         if (!me) {
             // Logged out: hide + cleanup
-            setVisible(false);
-            document.body.classList.remove('chat-visible');
+            setTopButtonVisible(false);
+            closeDrawer();
+            showUsersScreen();
             state.activeUser = null;
             state.users = [];
 
@@ -463,17 +660,12 @@
         });
     });
 
-    function showChatShell() {
-        const shell = document.getElementById('chat-shell');
-        if (!shell) return;
-        shell.style.display = '';
-    }
-
     async function openChatWithUser(userId) {
         if (!userId) return false;
 
         ensureShell();
-        showChatShell();
+        openDrawer();
+        showUsersScreen();
 
         if (!state.meUserId) {
             await getMe();
@@ -484,6 +676,12 @@
         const uid = Number(userId);
         const u = state.users.find((x) => Number(x.userId ?? x.id ?? x.ID) === uid);
         if (!u) return false;
+
+        if (!u.online) {
+            const err = document.getElementById('chat-error');
+            if (err) err.textContent = 'User is offline';
+            return false;
+        }
 
         await openConversation(u);
 

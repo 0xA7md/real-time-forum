@@ -29,6 +29,26 @@ function apiUrl(path) {
 // Track which profile is currently displayed to route live presence updates.
 let currentProfileUserId = null;
 
+function setProfileChatButtonUI(targetUserId, online, visible) {
+    const btn = document.getElementById('profile-chat-btn');
+    if (!btn) return;
+
+    btn.style.display = visible ? 'inline-flex' : 'none';
+    btn.disabled = !online;
+    if (targetUserId != null) btn.dataset.userId = String(targetUserId);
+    btn.title = online ? 'Chat' : 'User is offline';
+    btn.setAttribute('aria-label', online ? 'Open chat' : 'Chat unavailable (offline)');
+
+    btn.onclick = async () => {
+        if (btn.disabled) return;
+        const uid = btn.dataset.userId;
+        if (!uid) return;
+        if (typeof window.openDMWithUser === 'function') {
+            await window.openDMWithUser(uid);
+        }
+    };
+}
+
 function setProfileStatusUI(online) {
     const statusPill = document.getElementById('profile-status-pill');
     const statusDot = document.getElementById('profile-status-dot');
@@ -48,6 +68,14 @@ window.handlePresenceUpdate = function handlePresenceUpdate(userId, online) {
     if (userId == null) return;
     if (currentProfileUserId != null && Number(userId) === Number(currentProfileUserId)) {
         setProfileStatusUI(!!online);
+
+        // Keep profile Chat button in sync with live presence
+        const btn = document.getElementById('profile-chat-btn');
+        if (btn && btn.style.display !== 'none') {
+            btn.disabled = !online;
+            btn.title = online ? 'Chat' : 'User is offline';
+            btn.setAttribute('aria-label', online ? 'Open chat' : 'Chat unavailable (offline)');
+        }
     }
 };
 
@@ -225,6 +253,7 @@ async function loadProfilePage(targetUserId) {
     const followingBtn = document.getElementById('profile-following-btn');
     const postsEl = document.getElementById('profile-posts');
     const followBtn = document.getElementById('profile-follow-btn');
+    const chatBtn = document.getElementById('profile-chat-btn');
 
     const modalOverlay = document.getElementById('profile-list-modal');
     const modalTitle = document.getElementById('profile-modal-title');
@@ -321,6 +350,21 @@ async function loadProfilePage(targetUserId) {
 
         const online = !!u.online;
         setProfileStatusUI(online);
+
+        // Chat button: only for other users, only when authenticated (not guest)
+        let canChat = false;
+        try {
+            canChat = !isGuestMode() && (await isAuthenticated()) && typeof window.openDMWithUser === 'function';
+        } catch {
+            canChat = false;
+        }
+
+        setProfileChatButtonUI(u.id, online, !!canChat && !u.is_self);
+
+        // Ensure the button exists but isn't clickable while offline
+        if (chatBtn && chatBtn.style.display !== 'none') {
+            chatBtn.disabled = !online;
+        }
 
         if (followersBtn) {
             followersBtn.onclick = () => openListModal('Followers', followersList);
