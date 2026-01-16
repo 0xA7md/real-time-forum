@@ -20,6 +20,106 @@
         socket: null,
     };
 
+    function ensurePresenceShell() {
+        if (document.getElementById('presence-shell')) return;
+
+        const shell = document.createElement('aside');
+        shell.id = 'presence-shell';
+        shell.className = 'presence-shell';
+        shell.setAttribute('aria-label', 'Online and offline users');
+        shell.innerHTML = `
+            <div class="presence-head">
+                <div class="presence-title">Users</div>
+                <button type="button" class="presence-refresh" id="presence-refresh" title="Refresh">Refresh</button>
+            </div>
+
+            <div class="presence-section">
+                <div class="presence-section-title">Online <span id="presence-online-count" class="presence-count">0</span></div>
+                <div id="presence-online" class="presence-list"></div>
+            </div>
+
+            <div class="presence-section">
+                <div class="presence-section-title">Offline <span id="presence-offline-count" class="presence-count">0</span></div>
+                <div id="presence-offline" class="presence-list"></div>
+            </div>
+        `;
+
+        document.body.appendChild(shell);
+
+        const refresh = document.getElementById('presence-refresh');
+        if (refresh) refresh.addEventListener('click', () => loadUsers().catch(() => {}));
+    }
+
+    function setPresenceVisible(visible) {
+        ensurePresenceShell();
+
+        const shell = document.getElementById('presence-shell');
+        if (!shell) return;
+
+        shell.style.display = visible ? '' : 'none';
+        document.body.classList.toggle('presence-open', !!visible);
+    }
+
+    function renderPresenceUsers() {
+        const onlineBox = document.getElementById('presence-online');
+        const offlineBox = document.getElementById('presence-offline');
+        if (!onlineBox || !offlineBox) return;
+
+        onlineBox.innerHTML = '';
+        offlineBox.innerHTML = '';
+
+        const onlineCount = document.getElementById('presence-online-count');
+        const offlineCount = document.getElementById('presence-offline-count');
+
+        const users = Array.isArray(state.users) ? state.users : [];
+        const online = users.filter((u) => !!u.online);
+        const offline = users.filter((u) => !u.online);
+
+        if (onlineCount) onlineCount.textContent = String(online.length);
+        if (offlineCount) offlineCount.textContent = String(offline.length);
+
+        const renderRow = (u) => {
+            const row = document.createElement('div');
+            row.className = 'presence-user' + (u.online ? ' online' : ' offline');
+
+            const letter = (u.nickname || 'U').toString().trim().slice(0, 1).toUpperCase();
+            const last = escapeHtml((u.lastMessage || '').slice(0, 28));
+
+            row.innerHTML = `
+                <span class="presence-avatar" aria-hidden="true">${escapeHtml(letter)}</span>
+                <span class="user-status-dot ${u.online ? 'online' : 'offline'}" aria-hidden="true"></span>
+                <span class="presence-meta">
+                    <span class="presence-name">@${escapeHtml(u.nickname)}</span>
+                    <span class="presence-last">${last}</span>
+                </span>
+                <button type="button" class="presence-dm" ${u.online ? '' : 'disabled'} title="${u.online ? 'DM' : 'Offline'}">DM</button>
+            `;
+
+            const dmBtn = row.querySelector('.presence-dm');
+            if (dmBtn) {
+                dmBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!u.online) return;
+                    if (typeof window.openDMWithUser === 'function') {
+                        window.openDMWithUser(u.userId);
+                    }
+                });
+            }
+
+            row.addEventListener('click', () => {
+                if (!u.online) return;
+                if (typeof window.openDMWithUser === 'function') {
+                    window.openDMWithUser(u.userId);
+                }
+            });
+
+            return row;
+        };
+
+        online.forEach((u) => onlineBox.appendChild(renderRow(u)));
+        offline.forEach((u) => offlineBox.appendChild(renderRow(u)));
+    }
+
     function escapeHtml(v) {
         const d = document.createElement('div');
         d.textContent = (v ?? '').toString();
@@ -247,6 +347,10 @@
         const authed = !!state.meUserId;
         setTopButtonVisible(authed);
         if (!authed) closeDrawer();
+
+        // Presence sidebar: visible after login on all pages
+        setPresenceVisible(authed);
+        if (authed) renderPresenceUsers();
     }
 
     function renderUsers() {
@@ -377,6 +481,7 @@
         if (!res.ok) return;
         state.users = await res.json();
         renderUsers();
+        renderPresenceUsers();
     }
  async function loadHistory(userId, beforeId = 0) {
         const qs = new URLSearchParams({ userId });
@@ -593,6 +698,7 @@
                     setActiveHeader(state.activeUser);
                 }
                 renderUsers();
+                renderPresenceUsers();
                 return;
             }
 
@@ -624,6 +730,8 @@
             showUsersScreen();
             state.activeUser = null;
             state.users = [];
+
+            setPresenceVisible(false);
 
             try {
                 if (state.socket) {
