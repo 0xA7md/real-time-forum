@@ -26,19 +26,29 @@
         return d.innerHTML;
     }
 
-    function formatDate(v) {
+     function formatDate(v) {
         if (!v) return '';
         const d = new Date(v);
-        if (Number.isNaN(d.getTime())) return String(v);
-        const now = new Date();
-        const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-        const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        if (sameDay) return time;
-        const sameYear = d.getFullYear() === now.getFullYear();
-        const date = d.toLocaleDateString([], sameYear ? { month: 'short', day: '2-digit' } : { year: 'numeric', month: 'short', day: '2-digit' });
-        return `${date} · ${time}`;
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
+    function createMessageRow(m) {
+        const mine = Number(m.senderId) === Number(state.meUserId);
+        const row = document.createElement('div');
+
+        row.className = `chat-msg ${mine ? 'mine' : 'theirs'}`;
+        row.dataset.msgId = m.id;
+        row.dataset.senderId = m.senderId;
+        const createdMs = m.createdAt ? Date.parse(m.createdAt) : 0;
+        row.dataset.createdAtMs = String(Number.isFinite(createdMs) ? createdMs : 0);
+
+        row.innerHTML = `
+            <div class="chat-msg-head">${formatDate(m.createdAt)}</div>
+            <div class="chat-bubble">${escapeHtml(m.content)}</div>
+        `;
+
+        return row;
+    }
     function normalizeChatTimestamps() {
         const box = document.getElementById('chat-messages');
         if (!box) return;
@@ -306,7 +316,28 @@
             send.disabled = disabled || !v;
         }
     }
+    function appendMessage(m) {
+        const box = document.getElementById('chat-messages');
+        if (!box) return;
 
+        if (box.querySelector(`[data-msg-id="${m.id}"]`)) return;
+
+        box.appendChild(createMessageRow(m));
+        box.scrollTop = box.scrollHeight;
+        normalizeChatTimestamps();
+    }
+
+    function appendMessages(messages) {
+        const box = document.getElementById('chat-messages');
+        if (!box) return;
+
+        messages.forEach((m) => {
+            if (box.querySelector(`[data-msg-id="${m.id}"]`)) return;
+            box.appendChild(createMessageRow(m));
+        });
+        box.scrollTop = box.scrollHeight;
+        normalizeChatTimestamps();
+    }
     function updateComposerState() {
         const input = document.getElementById('chat-input');
         const send = document.getElementById('chat-send');
@@ -316,85 +347,53 @@
         send.disabled = !online || !v;
     }
 
-    function prependMessages(msgs) {
+    function prependMessages(messages) {
         const box = document.getElementById('chat-messages');
         if (!box) return;
+
+        // Keep scroll position stable when prepending older messages.
         const beforeHeight = box.scrollHeight;
+        const beforeScrollTop = box.scrollTop;
 
-        msgs.forEach((m) => {
-            // Check if message already exists
-            if (document.querySelector(`[data-msg-id="${m.id}"]`)) {
-                return;
-            }
-
-            const mine = state.me && Number(m.senderId) === Number(state.me.id);
-            const row = document.createElement('div');
-            row.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
-            row.dataset.msgId = String(m.id);
-            row.dataset.senderId = String(m.senderId ?? '');
-            row.dataset.createdAtMs = String(Date.parse(m.createdAt) || 0);
-            row.innerHTML = `
-                <div class="chat-msg-head">
-                    <span class="chat-msg-date">${escapeHtml(formatDate(m.createdAt))}</span>
-                </div>
-                <div class="chat-bubble">${escapeHtml(m.content || '')}</div>
-            `;
-            box.insertBefore(row, box.firstChild);
+        // Messages are expected to already be in chronological order (oldest -> newest).
+        // Insert as a single fragment at the top to preserve order.
+        const frag = document.createDocumentFragment();
+        messages.forEach((m) => {
+            if (box.querySelector(`[data-msg-id="${m.id}"]`)) return;
+            frag.appendChild(createMessageRow(m));
         });
 
-        normalizeChatTimestamps();
-
-        // keep scroll position stable when prepending
-        const afterHeight = box.scrollHeight;
-        box.scrollTop += (afterHeight - beforeHeight);
-    }
-
-    function appendMessage(m) {
-        const box = document.getElementById('chat-messages');
-        if (!box) return;
-
-        // Check if message already exists to avoid duplicates
-        if (document.querySelector(`[data-msg-id="${m.id}"]`)) {
-            return;
+        if (frag.childNodes.length) {
+            box.insertBefore(frag, box.firstChild);
         }
 
-        const mine = state.me && Number(m.senderId) === Number(state.me.id);
-
-        const row = document.createElement('div');
-        row.className = 'chat-msg ' + (mine ? 'mine' : 'theirs');
-        row.dataset.msgId = String(m.id);
-        row.dataset.senderId = String(m.senderId ?? '');
-        row.dataset.createdAtMs = String(Date.parse(m.createdAt) || 0);
-        row.innerHTML = `
-            <div class="chat-msg-head">
-                <span class="chat-msg-date">${escapeHtml(formatDate(m.createdAt))}</span>
-            </div>
-            <div class="chat-bubble">${escapeHtml(m.content || '')}</div>
-        `;
-        box.appendChild(row);
-
+        const afterHeight = box.scrollHeight;
+        box.scrollTop = beforeScrollTop + (afterHeight - beforeHeight);
         normalizeChatTimestamps();
-        
-        // Always scroll to bottom when new message arrives
-        setTimeout(() => {
-            box.scrollTop = box.scrollHeight;
-        }, 0);
     }
 
     async function loadUsers() {
-        const res = await fetch(apiUrl('/api/dm/users'), { method: 'GET', credentials: 'include' });
-        if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-        state.users = Array.isArray(data) ? data : [];
+        const res = await fetch(apiUrl('/api/dm/users'), { credentials: 'include' });
+        if (!res.ok) return;
+        state.users = await res.json();
         renderUsers();
     }
+ async function loadHistory(userId, beforeId = 0) {
+        const qs = new URLSearchParams({ userId });
+        if (beforeId) qs.set('beforeId', beforeId);
 
-    async function loadHistory(userId, beforeId) {
-        const qs = new URLSearchParams({ userId: String(userId) });
-        if (beforeId) qs.set('beforeId', String(beforeId));
-        const res = await fetch(apiUrl(`/api/dm/history?${qs.toString()}`), { method: 'GET', credentials: 'include' });
-        if (!res.ok) throw new Error(await res.text());
-        return res.json();
+        const res = await fetch(apiUrl(`/api/dm/history?${qs}`), { credentials: 'include' });
+        if (!res.ok) return null;
+
+        const data = await res.json();
+
+        return {
+            // Backend already returns chronological order (oldest -> newest). Preserve it.
+            messages: data.messages || [],
+            hasMore: !!data.hasMore,
+            nextBefore: Number(data.nextBefore) || 0,
+            online: !!data.online,
+        };
     }
 
     async function openConversation(u) {
@@ -427,7 +426,9 @@
         setActiveHeader(state.activeUser);
 
         const msgs = Array.isArray(data.messages) ? data.messages : [];
-        prependMessages(msgs);
+        // Initial load: messages should read top-to-bottom (oldest -> newest)
+        // New messages will be appended to the end.
+        appendMessages(msgs);
 
         state.hasMore = !!data.hasMore;
         state.nextBeforeId = Number(data.nextBefore) || 0;
