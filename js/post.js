@@ -1,21 +1,74 @@
+// Inject new post page HTML (index.html is just a shell)
+(function injectNewPostPage() {
+    if (typeof window.ensurePage !== 'function') return;
+    window.ensurePage(
+        'newpost-page',
+        'newpost-page',
+        'none',
+        `
+        <div class="newpost-topbar" aria-label="Create post header">
+            <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+            <div class="newpost-topbar-title">
+                <h2 class="newpost-page-title">New Post</h2>
+            </div>
+        </div>
+
+        <div class="newpost-grid">
+            <form id="newpost-form" class="newpost-form newpost-form--pro">
+                <section class="newpost-pane newpost-pane--main glass-card" aria-label="Post editor">
+                    <div class="newpost-card-head">
+                        <h3 class="newpost-card-title">Post</h3>
+                    </div>
+
+                    <div class="newpost-fields">
+                        <div class="newpost-field">
+                            <label for="post-title" class="form-label">Title</label>
+                            <input type="text" id="post-title" class="form-input" placeholder="Post title" required>
+                        </div>
+
+                        <div class="newpost-field">
+                            <label for="post-content" class="form-label">Content</label>
+                            <textarea id="post-content" class="form-input post-textarea" placeholder="Write your post..." rows="12" required></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="newpost-pane newpost-pane--side glass-card" aria-label="Post settings">
+                    <div class="newpost-card-head">
+                        <h3 class="newpost-card-title">Settings</h3>
+                    </div>
+
+                    <div class="newpost-fields">
+                        <div class="newpost-field">
+                            <label for="post-category" class="form-label">Category</label>
+                            <select id="post-category" class="form-input" required>
+                                <option value="general" selected>General Discussion</option>
+                                <option value="technology">Technology</option>
+                                <option value="gaming">Gaming</option>
+                                <option value="sports">Sports</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="newpost-actions">
+                            <button type="submit" class="newpost-submit-btn">Publish</button>
+                        </div>
+
+                        <p id="newpost-error" class="error-message"></p>
+                        <p id="newpost-success" class="success-message"></p>
+                    </div>
+                </aside>
+            </form>
+        </div>
+        `
+    );
+})();
+
 // Post creation functionality
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('newpost-form');
     if (!form) return;
-
-    form.addEventListener('submit', (e) => {
-        if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
-            e.preventDefault();
-            const err = document.getElementById('newpost-error');
-            if (err) {
-                err.textContent = 'Guest mode: please login or register to create a post.';
-            }
-            if (typeof window.navigate === 'function') {
-                // keep user on page but allow going to login quickly
-            }
-            return;
-        }
-    }, true);
 
     if (form) {
         form.addEventListener('submit', handleCreatePost);
@@ -36,8 +89,8 @@ async function handleCreatePost(e) {
     successElement.textContent = '';
 
     try {
-        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
-        const response = await fetch(`${API_BASE}/api/posts`, {
+        const url = (typeof apiUrl === 'function') ? apiUrl('/api/posts') : '/api/posts';
+        const response = await fetch(url, {
             method: 'POST',
             credentials: 'include',
             headers: {

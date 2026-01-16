@@ -21,8 +21,6 @@ func AddSession(identifier string) (http.Cookie, error) {
 		return http.Cookie{}, err
 	}
 
-	DeletePastSessions(identifier)
-
 	token := auth.GenerateToken()
 	created := time.Now()
 	expires := time.Now().Add(24 * time.Hour)
@@ -47,6 +45,55 @@ func AddSession(identifier string) (http.Cookie, error) {
 	}
 
 	return cookie, nil
+}
+
+// GetUserIDByIdentifier resolves a user id from email or nickname.
+func GetUserIDByIdentifier(identifier string) (int, error) {
+	var userID int
+	err := DB.QueryRow(
+		`SELECT User_ID FROM users WHERE Email = ? OR Nickname = ?`,
+		identifier, identifier,
+	).Scan(&userID)
+	if err != nil {
+		return 0, err
+	}
+	return userID, nil
+}
+
+// HasActiveSessionForUser returns true if the user currently has any valid, unexpired session.
+func HasActiveSessionForUser(userID int) (bool, error) {
+	if userID <= 0 {
+		return false, nil
+	}
+
+	var count int
+	err := DB.QueryRow(`
+		SELECT COUNT(1)
+		FROM sessions
+		WHERE User_ID = ? AND Valid = 1 AND Expires_At > ?
+	`, userID, time.Now()).Scan(&count)
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+// ValidSessionForUser returns true if the token belongs to the user and is valid + unexpired.
+func ValidSessionForUser(token string, userID int) bool {
+	if token == "" || userID <= 0 {
+		return false
+	}
+
+	var expiry time.Time
+	var valid bool
+	err := DB.QueryRow(
+		`SELECT Expires_At, Valid FROM sessions WHERE Session_Token = ? AND User_ID = ?`,
+		token, userID,
+	).Scan(&expiry, &valid)
+	if err != nil {
+		return false
+	}
+	return valid && time.Now().Before(expiry)
 }
 
 func DeleteSession(value string) {

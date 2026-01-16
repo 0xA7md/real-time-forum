@@ -1,6 +1,63 @@
 // Home page functionality
 let postsLoaded = false;
 
+// Inject home page HTML (index.html is just a shell)
+(function injectHomePage() {
+    if (typeof window.ensurePage !== 'function') return;
+    window.ensurePage(
+        'home-page',
+        'home-page',
+        'none',
+        `
+        <div class="home-header-section">
+            <div class="home-badge">Community</div>
+            <h2 class="home-page-title">Recent Discussions</h2>
+            <p class="home-subtitle">Join the conversation</p>
+
+            <div class="home-controls" role="region" aria-label="Post filter and sort">
+                <div class="home-control-group">
+                    <label class="form-label" for="post-search">Search</label>
+                    <input id="post-search" class="form-input" type="search" placeholder="Search title/content..." />
+                </div>
+
+                <div class="home-control-group">
+                    <label class="form-label" for="post-filter-category">Category</label>
+                    <select id="post-filter-category" class="form-input">
+                        <option value="">All</option>
+                        <option value="general">General Discussion</option>
+                        <option value="technology">Technology</option>
+                        <option value="gaming">Gaming</option>
+                        <option value="sports">Sports</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="home-control-group">
+                    <label class="form-label" for="post-sort">Sort</label>
+                    <select id="post-sort" class="form-input">
+                        <option value="newest" selected>Newest</option>
+                        <option value="oldest">Oldest</option>
+                        <option value="title_az">Title (A→Z)</option>
+                        <option value="title_za">Title (Z→A)</option>
+                    </select>
+                </div>
+
+                <button id="post-filter-reset" class="login-btn" type="button">Reset</button>
+            </div>
+        </div>
+
+        <div id="posts-container" class="posts-container"></div>
+
+        <div id="posts-loading" class="loading-spinner" style="display:none;">
+            <p>Loading posts...</p>
+        </div>
+
+        <div id="posts-error" class="error-message"></div>
+        `
+    );
+})();
+
 // Cache of posts for client-side filter/sort
 let __allPostsCache = [];
 

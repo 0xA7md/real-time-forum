@@ -14,7 +14,8 @@ type UserCheckInput struct {
 }
 
 type UserCheckResponse struct {
-	Nickname string `json:"nickname"`
+	Nickname        string `json:"nickname"`
+	AlreadyLoggedIn bool   `json:"alreadyLoggedIn"`
 }
 
 // UserCheck validates user credentials and returns their nickname
@@ -24,19 +25,16 @@ func UserCheck(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
-
 	var input UserCheckInput
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
-
 	// Validate user
 	if err := db.CheckUser(input.Identifier, input.Password); err != nil {
 		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
 		return
 	}
-
 	// Get user nickname
 	nickname, err := db.GetNicknameByIdentifier(input.Identifier)
 	if err != nil {
@@ -44,8 +42,21 @@ func UserCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	identifier := input.Identifier
+	userID, err := db.GetUserIDByIdentifier(identifier)
+	if err != nil || userID <= 0 {
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+
+	active, err := db.HasActiveSessionForUser(userID)
+	if err != nil {
+		http.Error(w, "Server error", http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(UserCheckResponse{Nickname: nickname})
+	json.NewEncoder(w).Encode(UserCheckResponse{Nickname: nickname, AlreadyLoggedIn: active})
 }
 
 func UserMe(w http.ResponseWriter, r *http.Request) {

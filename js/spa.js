@@ -5,6 +5,26 @@ function showPage(pageId) {
     document.getElementById(pageId).style.display = 'block';
 }
 
+// Page template injection helper. Other page modules (login/register/home/post) inject
+// their HTML here so index.html stays as a minimal SPA shell.
+function ensurePage(pageId, className, initialDisplay, html) {
+    const root = document.getElementById('pages-root');
+    if (!root) return null;
+
+    let el = document.getElementById(pageId);
+    if (el) return el;
+
+    el = document.createElement('div');
+    el.id = pageId;
+    if (className) el.className = className;
+    el.style.display = initialDisplay ?? 'none';
+    el.innerHTML = html || '';
+    root.appendChild(el);
+    return el;
+}
+
+window.ensurePage = ensurePage;
+
 // Hide all pages ASAP to avoid initial flash before route() runs.
 (function hidePagesOnBoot() {
     if (document.documentElement) {
@@ -16,6 +36,9 @@ function navigate(path, pageId) {
     history.pushState({}, '', path);
     // Use the router so page-specific loaders (like profile) run.
     route();
+
+    // Some modules (like DM drawer) rely on this because pushState doesn't fire popstate.
+    window.dispatchEvent(new Event('navigation-changed'));
 }
 
 // Backend API base
@@ -88,65 +111,6 @@ async function isAuthenticated() {
     }
 }
 
-// Guest mode helpers
-function isGuestMode() {
-    return localStorage.getItem('guestMode') === 'true';
-}
-
-window.continueAsGuest = function continueAsGuest() {
-    // Clear any stale auth UI assumptions, but keep it minimal.
-    localStorage.setItem('guestMode', 'true');
-
-    // If your app stores a token/user, avoid clobbering it here.
-    // Guest mode just affects UI/permissions.
-
-    if (typeof navigate === 'function') {
-        navigate('/home', 'home-page');
-    } else {
-        history.pushState({}, '', '/home');
-    }
-
-    // Apply UI immediately if possible
-    if (typeof window.applyAuthUI === 'function') {
-        window.applyAuthUI();
-    }
-};
-
-// Expose for other scripts
-window.isGuestMode = isGuestMode;
-
-// Centralized UI toggles for auth vs guest
-window.applyAuthUI = function applyAuthUI() {
-    const isGuest = isGuestMode();
-
-    const loginLink = document.getElementById('login-link');
-    const registerLink = document.getElementById('register-link');
-    const profileLink = document.getElementById('profile-link');
-    const logoutBtn = document.getElementById('logout-btn');
-    const currentUser = document.getElementById('current-user');
-
-    // Hide create-post on auth pages (landing/login/register) regardless of auth state
-    const path = location.pathname.replace(/\/+$/, '') || '/';
-    const onAuthPage = path === '/' || path === '/login' || path === '/register';
-
-    if (isGuest) {
-        if (currentUser) {
-            currentUser.style.display = 'inline-flex';
-            const nick = document.getElementById('user-username');
-            if (nick) nick.textContent = 'Guest';
-        }
-        if (loginLink) loginLink.style.display = 'inline-flex';
-        if (registerLink) registerLink.style.display = 'inline-flex';
-        if (profileLink) profileLink.style.display = 'none';
-        if (logoutBtn) logoutBtn.style.display = 'none';
-    }
-
-    // Hide create-post for guest OR on auth pages
-    document.querySelectorAll('.create-post-btn').forEach((el) => {
-        el.style.display = (isGuest || onAuthPage) ? 'none' : '';
-    });
-};
-
 async function updateAuthUI() {
     const currentUserSpan = document.getElementById('current-user');
     const userNicknameSpan = document.getElementById('user-username');
@@ -165,15 +129,12 @@ async function updateAuthUI() {
     const authed = await isAuthenticated();
 
     // Keep Create Post hidden unless authenticated AND not on auth pages.
-    // (Also hide in guest mode.)
-    const hideCreatePost = !authed || isGuestMode() || onAuthPage;
+    const hideCreatePost = !authed || onAuthPage;
     document.querySelectorAll('.create-post-btn').forEach((el) => {
         el.style.display = hideCreatePost ? 'none' : '';
     });
 
     if (authed) {
-        localStorage.removeItem('guestMode');
-
         if (currentUserSpan) currentUserSpan.style.display = 'inline-flex';
         if (logoutBtn) logoutBtn.style.display = 'flex';
         if (loginLink) loginLink.style.display = 'none';
@@ -218,24 +179,136 @@ async function updateAuthUI() {
         return;
     }
 
-    // Not authenticated. If user explicitly chose guest mode, show guest UI.
-    if (isGuestMode()) {
-        if (currentUserSpan) currentUserSpan.style.display = 'inline-flex';
-        if (userNicknameSpan) userNicknameSpan.textContent = 'Guest';
-        if (logoutBtn) logoutBtn.style.display = 'none';
-        if (loginLink) loginLink.style.display = 'inline-flex';
-        if (registerLink) registerLink.style.display = 'inline-flex';
-        if (profileLink) profileLink.style.display = 'none';
-        return;
-    }
-
-    // Not authenticated and not guest
+    // Not authenticated
     if (currentUserSpan) currentUserSpan.style.display = 'none';
     if (logoutBtn) logoutBtn.style.display = 'none';
     if (loginLink) loginLink.style.display = 'inline-flex';
     if (registerLink) registerLink.style.display = 'inline-flex';
     if (profileLink) profileLink.style.display = 'none';
 }
+
+// Inject profile page HTML (kept here because profile routing/logic lives in spa.js)
+ensurePage(
+    'profile-page',
+    'profile-page',
+    'none',
+    `
+    <div class="profile-shell">
+        <div class="profile-topbar">
+            <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+        </div>
+
+        <div class="profile-cover" aria-hidden="true"></div>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar-wrap">
+                    <img class="profile-avatar" alt="Profile avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%231a1a2e'/%3E%3Ccircle cx='48' cy='38' r='18' fill='%2300ff88' fill-opacity='0.35'/%3E%3Cpath d='M20 86c6-18 18-26 28-26s22 8 28 26' fill='%2300d4ff' fill-opacity='0.25'/%3E%3C/svg%3E" />
+                    <div class="avatar-status" aria-hidden="true"><div class="status-dot" id="profile-status-dot"></div></div>
+                </div>
+
+                <div class="profile-head">
+                    <div class="profile-name-row">
+                        <h2 class="profile-username" id="profile-nickname">...</h2>
+                        <div class="profile-action-buttons" aria-label="Profile actions">
+                            <button id="profile-chat-btn" class="profile-chat-btn" type="button" style="display:none;" disabled aria-label="Open chat" title="Chat">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <path d="M7.8 19.5c.9-1 2-1.5 3.4-1.5h4.2c3 0 5.4-2.1 5.4-4.7V8.7C20.8 6.1 18.4 4 15.4 4H8.6C5.6 4 3.2 6.1 3.2 8.7v4.6c0 1.6.9 3 2.4 3.9V20a.9.9 0 0 0 1.5.7l.7-.7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                            <button id="profile-follow-btn" class="follow-btn" style="display:none;">Follow</button>
+                        </div>
+                    </div>
+                    <div class="profile-subrow">
+                        <span class="profile-handle" id="profile-email">...</span>
+                        <span class="profile-status-pill" id="profile-status-pill">Offline</span>
+                    </div>
+
+                    <div class="profile-statsbar" role="group" aria-label="Profile stats">
+                        <button type="button" class="profile-stat" id="profile-followers-btn" aria-haspopup="dialog">
+                            <span class="profile-stat-value" id="profile-followers-count">0</span>
+                            <span class="profile-stat-label">Followers</span>
+                        </button>
+                        <button type="button" class="profile-stat" id="profile-following-btn" aria-haspopup="dialog">
+                            <span class="profile-stat-value" id="profile-following-count">0</span>
+                            <span class="profile-stat-label">Following</span>
+                        </button>
+                        <div class="profile-stat profile-stat-static" aria-label="Posts">
+                            <span class="profile-stat-value" id="profile-posts-count">0</span>
+                            <span class="profile-stat-label">Posts</span>
+                        </div>
+                    </div>
+
+                    <div class="profile-meta">
+                        <span class="profile-chip" id="profile-fullname">...</span>
+                        <span class="profile-chip" id="profile-age">Age: ...</span>
+                        <span class="profile-chip" id="profile-gender">Gender: ...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div class="profile-section">
+                <div class="profile-section-header">
+                    <h3 class="profile-section-title">Posts</h3>
+                    <div class="profile-posts-actions" aria-label="Post list controls">
+                        <button type="button" id="profile-posts-show-less" class="login-btn" style="display:none;">Show less</button>
+                        <button type="button" id="profile-posts-show-more" class="login-btn" style="display:none;">Show more</button>
+                        <button type="button" id="profile-posts-show-all" class="login-btn" style="display:none;">Show all</button>
+                    </div>
+                </div>
+
+                <div class="home-controls profile-posts-controls" role="region" aria-label="Profile post filter and sort">
+                    <div class="home-control-group">
+                        <label class="form-label" for="profile-post-search">Search</label>
+                        <input id="profile-post-search" class="form-input" type="search" placeholder="Search title/content..." />
+                    </div>
+
+                    <div class="home-control-group">
+                        <label class="form-label" for="profile-post-filter-category">Category</label>
+                        <select id="profile-post-filter-category" class="form-input">
+                            <option value="">All</option>
+                            <option value="general">General Discussion</option>
+                            <option value="technology">Technology</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="sports">Sports</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="home-control-group">
+                        <label class="form-label" for="profile-post-sort">Sort</label>
+                        <select id="profile-post-sort" class="form-input">
+                            <option value="newest" selected>Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="title_az">Title (A→Z)</option>
+                            <option value="title_za">Title (Z→A)</option>
+                        </select>
+                    </div>
+
+                    <button id="profile-post-filter-reset" class="login-btn" type="button">Reset</button>
+                </div>
+
+                <div id="profile-posts" class="posts-container profile-posts-container"></div>
+            </div>
+
+            <div id="profile-error" class="error-message"></div>
+        </div>
+    </div>
+
+    <div id="profile-list-modal" class="profile-modal-overlay" style="display:none;" aria-hidden="true">
+        <div class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+            <div class="profile-modal-header">
+                <h3 id="profile-modal-title" class="profile-modal-title">List</h3>
+                <button type="button" id="profile-modal-close" class="profile-modal-close">Close</button>
+            </div>
+            <div id="profile-modal-body" class="profile-modal-body"></div>
+        </div>
+    </div>
+    `
+);
 
 async function loadProfilePage(targetUserId) {
     const errEl = document.getElementById('profile-error');
@@ -361,10 +434,10 @@ async function loadProfilePage(targetUserId) {
         const online = !!u.online;
         setProfileStatusUI(online);
 
-        // Chat button: only for other users, only when authenticated (not guest)
+        // Chat button: only for other users, only when authenticated
         let canChat = false;
         try {
-            canChat = !isGuestMode() && (await isAuthenticated()) && typeof window.openDMWithUser === 'function';
+            canChat = (await isAuthenticated()) && typeof window.openDMWithUser === 'function';
         } catch {
             canChat = false;
         }
@@ -578,7 +651,6 @@ function logout() {
             window.closeReactionsSocket();
         }
         localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('guestMode');
         updateAuthUI();
 
         // Let DM sidebar react immediately
@@ -592,7 +664,6 @@ function logout() {
             window.closeReactionsSocket();
         }
         localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('guestMode');
         updateAuthUI();
 
         // Let DM sidebar react immediately
@@ -610,26 +681,44 @@ async function route() {
 
     if (path === '/') {
         const ok = await isAuthenticated();
-        showPage(ok ? 'home-page' : 'landing-page');
+        if (ok) {
+            history.replaceState({}, '', '/home');
+            showPage('home-page');
+        } else {
+            history.replaceState({}, '', '/login');
+            showPage('login-page');
+        }
         await updateAuthUI();
         return;
     }
 
     if (path === '/register') {
-        showPage('register-page');
+        const ok = await isAuthenticated();
+        if (ok) {
+            history.replaceState({}, '', '/home');
+            showPage('home-page');
+        } else {
+            showPage('register-page');
+        }
         await updateAuthUI();
         return;
     }
 
     if (path === '/login') {
-        showPage('login-page');
+        const ok = await isAuthenticated();
+        if (ok) {
+            history.replaceState({}, '', '/home');
+            showPage('home-page');
+        } else {
+            showPage('login-page');
+        }
         await updateAuthUI();
         return;
     }
 
     if (path === '/home') {
         const ok = await isAuthenticated();
-        if (!ok && !isGuestMode()) {
+        if (!ok) {
             history.replaceState({}, '', '/login');
             showPage('login-page');
             await updateAuthUI();
@@ -672,7 +761,15 @@ async function route() {
         return;
     }
 
-    showPage('landing-page');
+    // Unknown route: send to login or home depending on auth.
+    const ok = await isAuthenticated();
+    if (ok) {
+        history.replaceState({}, '', '/home');
+        showPage('home-page');
+    } else {
+        history.replaceState({}, '', '/login');
+        showPage('login-page');
+    }
     await updateAuthUI();
 }
 
@@ -723,7 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const goHome = async () => {
             const ok = await isAuthenticated();
             if (ok) navigate('/home', 'home-page');
-            else navigate('/', 'landing-page');
+            else navigate('/login', 'login-page');
         };
         logo.addEventListener('click', goHome);
         logo.addEventListener('keydown', (e) => {
@@ -736,22 +833,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // (Create-post preview removed)
 
-    // Apply guest mode UI only if not authenticated
-    isAuthenticated().then((ok) => {
-        if (ok) {
-            localStorage.removeItem('guestMode');
-        } else if (isGuestMode()) {
-            window.applyAuthUI();
-        }
-    }).catch(() => {
-        if (isGuestMode()) window.applyAuthUI();
-    });
-
     // Initial routing
     route();
-
-    // If a session already exists, clear guest flag early
-    isAuthenticated().then((ok) => {
-        if (ok) localStorage.removeItem('guestMode');
-    }).catch(() => {});
 });

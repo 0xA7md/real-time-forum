@@ -63,6 +63,7 @@ func CheckUser(identifier, password string) error {
 	return nil
 }
 
+
 func GetUserID(r *http.Request) (int, error) {
 	cookie, err := r.Cookie("Session_Token")
 	if err != nil {

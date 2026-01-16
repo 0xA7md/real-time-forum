@@ -1,3 +1,78 @@
+// Inject register page HTML (index.html is just a shell)
+(function injectRegisterPage() {
+    if (typeof window.ensurePage !== 'function') return;
+    window.ensurePage(
+        'register-page',
+        'register-content',
+        'none',
+        `
+        <div class="register-form-container">
+            <div class="register-header">
+                <div class="register-badge">Create your account</div>
+                <h2 class="register-title">Join the conversation</h2>
+                <p class="register-subtitle">Sign up to post, comment, and chat in real time.</p>
+            </div>
+
+            <form id="register-form" class="register-form">
+                <div class="form-row">
+                    <div>
+                        <label for="nickname" class="form-label">Nickname</label>
+                        <input type="text" id="nickname" class="form-input" placeholder="Your nickname" required>
+                    </div>
+                    <div>
+                        <label for="age" class="form-label">Age</label>
+                        <input type="number" id="age" class="form-input" placeholder="Your age" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="gender" class="form-label">Gender</label>
+                        <select id="gender" class="form-input" required>
+                            <option value="">Select gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="firstName" class="form-label">First Name</label>
+                        <input type="text" id="firstName" class="form-input" placeholder="First name" required>
+                    </div>
+                    <div>
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <input type="text" id="lastName" class="form-input" placeholder="Last name" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
+                    </div>
+
+                    <div>
+                        <label for="retypePassword" class="form-label">Retype Password</label>
+                        <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="register-submit-btn">Create Account</button>
+            </form>
+
+            <p id="register-error" class="error-message"></p>
+        </div>
+        `
+    );
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('register-form');
     const errorEl = document.getElementById('register-error');
@@ -13,8 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     async function registerUser(payload) {
-        const API_BASE = `${location.protocol}//${location.hostname}:8081`;
-        const res = await fetch(`${API_BASE}/api/register`, {
+        const url = (typeof apiUrl === 'function') ? apiUrl('/api/register') : '/api/register';
+        const res = await fetch(url, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
@@ -80,6 +155,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             localStorage.setItem('loggedInUser', nickname);
+
+            // Let other modules (e.g., chat) re-check the session immediately.
+            window.dispatchEvent(new Event('auth-changed'));
 
             if (typeof updateAuthUI === 'function') updateAuthUI();
             if (typeof navigate === 'function') navigate('/home', 'home-page');
