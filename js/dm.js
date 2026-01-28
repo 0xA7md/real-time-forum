@@ -13,12 +13,46 @@
         meUserId: null,
         users: [],
         activeUser: null, // {userId, nickname, online}
+        unreadByUser: {}, // { [userId]: count }
         nextBeforeId: 0,
         hasMore: false,
         loadingMore: false,
         listenersBound: false,
         socket: null,
     };
+
+    function getUnreadCount(userId) {
+        const key = String(Number(userId) || 0);
+        if (!key || key === '0') return 0;
+        const v = state.unreadByUser?.[key];
+        return Math.max(0, Number(v) || 0);
+    }
+
+    function setUnreadCount(userId, count) {
+        const key = String(Number(userId) || 0);
+        if (!key || key === '0') return;
+        if (!state.unreadByUser) state.unreadByUser = {};
+
+        const next = Math.max(0, Number(count) || 0);
+        if (next <= 0) {
+            delete state.unreadByUser[key];
+        } else {
+            state.unreadByUser[key] = next;
+        }
+    }
+
+    function incrementUnread(userId, delta = 1) {
+        const cur = getUnreadCount(userId);
+        setUnreadCount(userId, cur + (Number(delta) || 1));
+    }
+
+    function clearUnreadForUser(userId) {
+        setUnreadCount(userId, 0);
+    }
+
+    function clearAllUnread() {
+        state.unreadByUser = {};
+    }
 
     function ensurePresenceShell() {
         if (document.getElementById('presence-shell')) return;
@@ -92,14 +126,13 @@
                     <span class="presence-name">@${escapeHtml(u.nickname)}</span>
                     <span class="presence-last">${last}</span>
                 </span>
-                <button type="button" class="presence-dm" ${u.online ? '' : 'disabled'} title="${u.online ? 'DM' : 'Offline'}">DM</button>
+                <button type="button" class="presence-dm" title="${u.online ? 'DM' : 'View messages'}">${u.online ? 'DM' : 'View'}</button>
             `;
 
             const dmBtn = row.querySelector('.presence-dm');
             if (dmBtn) {
                 dmBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    if (!u.online) return;
                     if (typeof window.openDMWithUser === 'function') {
                         window.openDMWithUser(u.userId);
                     }
@@ -107,7 +140,6 @@
             }
 
             row.addEventListener('click', () => {
-                if (!u.online) return;
                 if (typeof window.openDMWithUser === 'function') {
                     window.openDMWithUser(u.userId);
                 }
@@ -253,16 +285,16 @@
                         </svg>
                     </button>
 
-                    <button type="button" class="chat-profile" id="chat-profile" aria-label="Open profile">
-                        <span id="chat-avatar" class="chat-avatar" aria-hidden="true">U</span>
-                        <span class="chat-profile-meta">
-                            <span id="chat-with" class="chat-with">@user</span>
-                            <span class="chat-with-sub">
+                    <div class="chat-profile" id="chat-profile" role="group" aria-label="Chat with user">
+                        <div id="chat-avatar" class="chat-avatar" aria-hidden="true">U</div>
+                        <div class="chat-profile-meta">
+                            <div id="chat-with" class="chat-with">Chat</div>
+                            <div class="chat-with-sub">
                                 <span id="chat-status-dot" class="user-status-dot offline" aria-hidden="true"></span>
-                                <span id="chat-status-text" class="muted">Offline</span>
-                            </span>
-                        </span>
-                    </button>
+                                <span id="chat-status-text" class="chat-status-text">Offline</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="chat-messages" class="chat-messages"></div>
@@ -367,13 +399,18 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'chat-user' + (state.activeUser && Number(state.activeUser.userId) === Number(u.userId) ? ' active' : '') + (!u.online ? ' offline' : '');
-            btn.disabled = !u.online;
-            btn.title = u.online ? 'Open chat' : 'Offline';
+            btn.disabled = false;
+            btn.title = u.online ? 'Open chat' : 'View messages';
 
             const letter = (u.nickname || 'U').toString().trim().slice(0, 1).toUpperCase();
+            const unreadCount = getUnreadCount(u.userId);
+            const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
 
             btn.innerHTML = `
-                <span class="chat-user-avatar" aria-hidden="true">${escapeHtml(letter)}</span>
+                <span class="chat-user-avatar" aria-hidden="true">
+                    ${escapeHtml(letter)}
+                    ${unreadCount > 0 ? `<span class="chat-user-unread" aria-label="${unreadCount} unread messages">${escapeHtml(unreadLabel)}</span>` : ''}
+                </span>
                 <span class="user-status-dot ${u.online ? 'online' : 'offline'}" aria-hidden="true"></span>
                 <span class="chat-user-meta">
                     <span class="chat-user-name">@${escapeHtml(u.nickname)}</span>
@@ -382,7 +419,6 @@
             `;
 
             btn.addEventListener('click', async () => {
-                if (!u.online) return;
                 try {
                     await openConversation(u);
                 } catch {
@@ -502,12 +538,7 @@
     }
 
     async function openConversation(u) {
-        if (!u?.online) {
-            const err = document.getElementById('chat-error');
-            if (err) err.textContent = 'User is offline';
-            return;
-        }
-
+        clearUnreadForUser(u.userId);
         state.activeUser = { userId: u.userId, nickname: u.nickname, online: !!u.online };
         state.nextBeforeId = 0;
         state.hasMore = false;
@@ -591,15 +622,7 @@
             if (e.key === 'Escape' && isDrawerOpen()) closeDrawer();
         });
 
-        const profileBtn = document.getElementById('chat-profile');
-        if (profileBtn) {
-            profileBtn.addEventListener('click', () => {
-                if (!state.activeUser?.userId) return;
-                if (typeof navigate === 'function') {
-                    navigate(`/profile?user=${encodeURIComponent(String(state.activeUser.userId))}`, 'profile-page');
-                }
-            });
-        }
+ 
 
         const refresh = document.getElementById('chat-refresh');
         if (refresh) refresh.addEventListener('click', () => loadUsers().catch(() => {}));
@@ -707,6 +730,17 @@
                 const dm = msg.dm;
                 if (!dm) return;
 
+                const mine = Number(dm.senderId) === Number(state.meUserId);
+                const otherUserId = mine ? dm.receiverId : dm.senderId;
+
+                const drawerOpen = isDrawerOpen();
+                const viewingThisChat = !!(drawerOpen && state.activeUser && Number(state.activeUser.userId) === Number(otherUserId));
+
+                if (!mine && !viewingThisChat) {
+                    incrementUnread(otherUserId, 1);
+                    renderUsers();
+                }
+
                 // If current conversation matches sender or receiver, append
                 if (state.activeUser && (Number(dm.senderId) === Number(state.activeUser.userId) || Number(dm.receiverId) === Number(state.activeUser.userId))) {
                     appendMessage(dm);
@@ -730,6 +764,7 @@
             showUsersScreen();
             state.activeUser = null;
             state.users = [];
+            clearAllUnread();
 
             setPresenceVisible(false);
 
@@ -785,12 +820,6 @@
         const uid = Number(userId);
         const u = state.users.find((x) => Number(x.userId ?? x.id ?? x.ID) === uid);
         if (!u) return false;
-
-        if (!u.online) {
-            const err = document.getElementById('chat-error');
-            if (err) err.textContent = 'User is offline';
-            return false;
-        }
 
         await openConversation(u);
 

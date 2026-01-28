@@ -1,5 +1,4 @@
 // Home page functionality
-let postsLoaded = false;
 
 // Inject home page HTML (index.html is just a shell)
 (function injectHomePage() {
@@ -61,44 +60,13 @@ let postsLoaded = false;
 // Cache of posts for client-side filter/sort
 let __allPostsCache = [];
 
-document.addEventListener('DOMContentLoaded', () => {
-    const homePageElement = document.getElementById('home-page');
-    if (homePageElement) {
-        // Load posts when home page is displayed
-        observePageChange();
-
-        // If user refreshed on /home, the page is shown immediately by the router.
-        // Ensure we load posts once on initial load.
-        const path = location.pathname.replace(/\/+$/, '') || '/';
-        if (path === '/home') {
-            const displayStyle = window.getComputedStyle(homePageElement).display;
-            if (displayStyle !== 'none' && !postsLoaded) {
-                postsLoaded = true;
-                loadPosts();
-            }
-        }
-    }
-
+function initHomePage() {
     __initHomeFilterSortUI();
-});
+    loadPosts().catch(() => {});
+}
 
-function observePageChange() {
-    const homePageElement = document.getElementById('home-page');
-    const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-            if (mutation.attributeName === 'style') {
-                const displayStyle = window.getComputedStyle(homePageElement).display;
-                if (displayStyle !== 'none' && !postsLoaded) {
-                    postsLoaded = true;
-                    loadPosts();
-                } else if (displayStyle === 'none') {
-                    postsLoaded = false;
-                }
-            }
-        });
-    });
-
-    observer.observe(homePageElement, { attributes: true, attributeFilter: ['style'] });
+if (typeof window.registerPageInit === 'function') {
+    window.registerPageInit('home-page', initHomePage);
 }
 
 async function loadPosts() {
@@ -171,15 +139,11 @@ window.createPostElement = function createPostElement(post) {
         <div class="post-header">
             <div class="post-meta">
                 <div class="post-info">
-                    ${authorId ? `
-                        <a href="/profile?user=${encodeURIComponent(String(authorId))}" class="post-author" data-author-link>
-                            <span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span>
-                            <span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span>
-                        </a>
-                        <span class="post-dot" aria-hidden="true">·</span>
-                    ` : ''}
-                    <span class="post-date">${formattedDate}</span>
-                    <span class="post-category">${escapeHtml(post.Category)}</span>
+
+                <span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span>
+                      
+                <span class="post-date">${formattedDate}</span>
+                <span class="post-category">${escapeHtml(post.Category)}</span>
                 </div>
                 <div class="post-title">${escapeHtml(post.Title)}</div>
             </div>
@@ -216,7 +180,7 @@ window.createPostElement = function createPostElement(post) {
         e.preventDefault();
         e.stopPropagation();
         if (typeof navigate === 'function' && authorId) {
-            navigate(`/profile?user=${encodeURIComponent(String(authorId))}`, 'profile-page');
+            navigate('/profile', 'profile-page');
         }
     });
 
@@ -360,6 +324,9 @@ function __applyHomeFilterSortAndRender() {
 function __initHomeFilterSortUI() {
     const { searchEl, categoryEl, sortEl, resetEl } = __getHomeControls();
     if (!searchEl || !categoryEl || !sortEl || !resetEl) return;
+
+    if (searchEl.dataset.bound === '1') return;
+    searchEl.dataset.bound = '1';
 
     const handler = () => __applyHomeFilterSortAndRender();
 

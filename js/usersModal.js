@@ -81,7 +81,7 @@
                         e.preventDefault();
                         closeModal();
                         if (typeof navigate === 'function' && id) {
-                            navigate(`/profile?user=${encodeURIComponent(String(id))}`, 'profile-page');
+                            navigate('/profile', 'profile-page');
                         }
                     }
                 });

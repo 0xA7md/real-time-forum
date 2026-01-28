@@ -40,7 +40,7 @@
                     <div class="post-modal-title">${escapeHtml(post.Title || '')}</div>
                     <div class="post-modal-meta" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; color: rgba(255,255,255,0.7); font-size: 12px;">
                         <span class="post-category">${escapeHtml(post.Category || '')}</span>
-                        ${authorId ? `<a href="/profile?user=${encodeURIComponent(String(authorId))}" class="post-author" data-author-link><span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span><span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span></a>` : ''}
+                        ${authorId ? `<a href="/profile" class="post-author" data-author-link><span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span><span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span></a>` : ''}
                         <span>${escapeHtml(formattedDate)}</span>
                     </div>
                 </div>
@@ -72,7 +72,7 @@
             e.stopPropagation();
             closeModal(overlay);
             if (typeof navigate === 'function' && authorId) {
-                navigate(`/profile?user=${encodeURIComponent(String(authorId))}`, 'profile-page');
+                navigate('/profile', 'profile-page');
             }
         });
 

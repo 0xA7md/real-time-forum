@@ -26,31 +26,28 @@
             </form>
 
             <p id="login-error" class="error-message"></p>
-
-            <button type="button" id="force-login-btn" class="login-submit-btn" style="display:none; margin-top:12px; background:transparent; border:1px solid rgba(255,255,255,0.25);">
-                Force login
-            </button>
         </div>
         `
     );
 })();
 
-document.addEventListener('DOMContentLoaded', () => {
+function initLoginPage() {
     const form = document.getElementById('login-form');
     const errorEl = document.getElementById('login-error');
-    const forceBtn = document.getElementById('force-login-btn');
+    const submitBtn = document.querySelector('#login-form button[type="submit"]');
 
     if (errorEl) errorEl.className = 'error-message';
-
     if (!form) return;
+    if (form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
 
-    async function loginUser(identifier, password, force = false) {
+    async function loginUser(identifier, password) {
         const url = (typeof apiUrl === 'function') ? apiUrl('/api/login') : '/api/login';
         const res = await fetch(url, {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ identifier, password, force })
+            body: JSON.stringify({ identifier, password })
         });
         return res;
     }
@@ -62,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
             errorEl.textContent = '';
             errorEl.className = 'error-message';
         }
-        if (forceBtn) forceBtn.style.display = 'none';
 
         const identifierEl = document.getElementById('login-identifier');
         const passwordEl = document.getElementById('login-password');
@@ -79,40 +75,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const res = await loginUser(identifier, password, false);
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Logging in...';
+            }
+
+            const res = await loginUser(identifier, password);
 
             if (!res.ok) {
                 const msg = await res.text();
                 if (errorEl) {
                     errorEl.textContent = msg || 'Invalid credentials.';
                     errorEl.className = 'error-message';
-                }
-
-                // If the account is already logged in elsewhere, allow a force login.
-                if (res.status === 409 && forceBtn) {
-                    forceBtn.style.display = 'inline-flex';
-                    forceBtn.onclick = async () => {
-                        forceBtn.disabled = true;
-                        try {
-                            const forced = await loginUser(identifier, password, true);
-                            if (!forced.ok) {
-                                const forcedMsg = await forced.text();
-                                if (errorEl) {
-                                    errorEl.textContent = forcedMsg || 'Unable to force login.';
-                                    errorEl.className = 'error-message';
-                                }
-                                return;
-                            }
-                            // Trigger the same success flow: just navigate and let header refresh.
-                            localStorage.setItem('loggedInUser', identifier);
-                            window.dispatchEvent(new Event('auth-changed'));
-                            if (typeof updateAuthUI === 'function') updateAuthUI();
-                            if (typeof navigate === 'function') navigate('/home', 'home-page');
-                        } finally {
-                            forceBtn.disabled = false;
-                            forceBtn.style.display = 'none';
-                        }
-                    };
                 }
                 return;
             }
@@ -152,6 +126,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 errorEl.textContent = 'Login failed. Please try again.';
                 errorEl.className = 'error-message';
             }
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Login';
+            }
         }
     });
-});
+}
+
+function __safeInitLoginPage() {
+    // If the login form exists in the DOM, ensure handlers are bound.
+    if (document.getElementById('login-form')) {
+        initLoginPage();
+    }
+}
+
+if (typeof window.registerPageInit === 'function') {
+    window.registerPageInit('login-page', __safeInitLoginPage);
+}

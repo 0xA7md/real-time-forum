@@ -73,13 +73,14 @@
     );
 })();
 
-document.addEventListener('DOMContentLoaded', () => {
+function initRegisterPage() {
     const form = document.getElementById('register-form');
     const errorEl = document.getElementById('register-error');
 
     if (errorEl) errorEl.className = 'error-message';
-
     if (!form) return;
+    if (form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
 
     const setError = (msg) => {
         if (!errorEl) return;
@@ -166,4 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setError('Registration failed. Please try again.');
         }
     });
-});
+}
+
+if (typeof window.registerPageInit === 'function') {
+    window.registerPageInit('register-page', initRegisterPage);
+}

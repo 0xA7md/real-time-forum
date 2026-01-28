@@ -65,15 +65,18 @@
     );
 })();
 
-// Post creation functionality
-document.addEventListener('DOMContentLoaded', () => {
+function initNewPostPage() {
     const form = document.getElementById('newpost-form');
     if (!form) return;
+    if (form.dataset.bound === '1') return;
+    form.dataset.bound = '1';
 
-    if (form) {
-        form.addEventListener('submit', handleCreatePost);
-    }
-});
+    form.addEventListener('submit', handleCreatePost);
+}
+
+if (typeof window.registerPageInit === 'function') {
+    window.registerPageInit('newpost-page', initNewPostPage);
+}
 
 async function handleCreatePost(e) {
     e.preventDefault();

@@ -3346,7 +3346,7 @@ select.form-input option {
    PRESENCE SIDEBAR (RIGHT)
    =========================== */
 
-body.presence-open #pages-root {
+body.presence-open #app {
     padding-right: min(320px, 28vw);
 }
 
@@ -3504,7 +3504,7 @@ body.presence-open #pages-root {
 }
 
 @media (max-width: 980px) {
-    body.presence-open #pages-root { padding-right: 0; }
+    body.presence-open #app { padding-right: 0; }
     .presence-shell { display: none !important; }
 }
 
@@ -3536,11 +3536,7 @@ body.presence-open #pages-root {
     transform: translateY(0);
 }
 
-.chat-top-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.18);
-    border-color: rgba(0, 212, 255, 0.55);
-}
+
 
 /* Overlay */
 .chat-overlay {
@@ -3712,6 +3708,7 @@ body.presence-open #pages-root {
 }
 
 .chat-user-avatar {
+    position: relative;
     width: 34px;
     height: 34px;
     border-radius: 12px;
@@ -3723,6 +3720,27 @@ body.presence-open #pages-root {
     background: var(--primary-gradient);
     box-shadow: 0 14px 40px rgba(0, 212, 255, 0.18);
     flex-shrink: 0;
+}
+
+.chat-user-unread {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: rgba(6, 7, 10, 0.95);
+    background: #ff4d6d;
+    box-shadow: 0 10px 26px rgba(255, 77, 109, 0.28);
+    border: 2px solid rgba(10, 10, 16, 0.85);
+    pointer-events: none;
 }
 
 .chat-user .user-status-dot {
@@ -3793,6 +3811,7 @@ body.presence-open #pages-root {
     gap: 10px;
     flex: 1;
     min-width: 0;
+    margin-left: 6px;
     background: transparent;
     border: none;
     color: inherit;
@@ -3847,6 +3866,11 @@ body.presence-open #pages-root {
     display: flex;
     align-items: center;
     gap: 8px;
+}
+
+.chat-status-text {
+    font-weight: 700;
+    color: rgba(184, 184, 200, 0.9);
 }
 
 /* MESSAGES AREA */

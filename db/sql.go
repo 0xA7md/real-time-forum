@@ -93,18 +93,6 @@ func createTables() {
 	);
 	CREATE INDEX IF NOT EXISTS idx_comment_reactions_comment_id ON comment_reactions(Comment_ID);
 
-	-- Followers system
-	CREATE TABLE IF NOT EXISTS followers (
-		Follower_ID INTEGER NOT NULL,
-		Followee_ID INTEGER NOT NULL,
-		Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
-		UNIQUE(Follower_ID, Followee_ID),
-		FOREIGN KEY (Follower_ID) REFERENCES users(User_ID),
-		FOREIGN KEY (Followee_ID) REFERENCES users(User_ID)
-	);
-	CREATE INDEX IF NOT EXISTS idx_followers_followee ON followers(Followee_ID);
-	CREATE INDEX IF NOT EXISTS idx_followers_follower ON followers(Follower_ID);
-
 	-- Direct messages
 	CREATE TABLE IF NOT EXISTS direct_messages (
 		DM_ID INTEGER PRIMARY KEY AUTOINCREMENT,
