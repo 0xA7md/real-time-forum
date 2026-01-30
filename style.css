@@ -2833,19 +2833,18 @@ header::before {
 
 /* Home filter/sort controls */
 .home-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(280px, 2fr) minmax(180px, 1fr) minmax(200px, 1fr) auto;
+    align-items: end;
+    gap: 14px;
   margin-top: 16px;
 
-  /* glass panel look to match cards/panels */
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 18px;
-  padding: 14px;
-  backdrop-filter: blur(16px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    /* more restrained, structured panel */
+    background: rgba(15, 19, 34, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
   position: relative;
   overflow: hidden;
 }
@@ -2857,36 +2856,44 @@ header::before {
   left: 0;
   right: 0;
   height: 1px;
-  background: var(--primary-gradient);
-  opacity: 0.30;
+    background: rgba(255, 255, 255, 0.10);
+    opacity: 1;
 }
 
 .home-control-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+    gap: 7px;
   min-width: 180px;
 }
 
 .home-control-group .form-label {
   margin: 0;
-  opacity: 0.9;
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-weight: 600;
+    opacity: 0.92;
+    font-size: 11px;
+    color: rgba(220, 224, 235, 0.82);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 }
 
 .home-controls .form-input {
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: 12px;
+    background: rgba(10, 12, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
   color: var(--text-primary);
   min-height: 40px; /* match header buttons */
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.home-controls .form-input::placeholder {
+    color: rgba(184, 184, 200, 0.72);
 }
 
 .home-controls .form-input:hover {
-  border-color: rgba(0, 255, 136, 0.35);
-  background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(10, 12, 20, 0.62);
 }
 
 #post-search.form-input {
@@ -2896,15 +2903,28 @@ header::before {
 /* Match app focus glow */
 .home-controls .form-input:focus {
   outline: none;
-  border-color: rgba(0, 255, 136, 0.45);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.12);
+    border-color: rgba(0, 212, 255, 0.50);
+    background: rgba(10, 12, 20, 0.70);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.14);
 }
 
 /* Reset button alignment and sizing */
 #post-filter-reset.login-btn {
   align-self: flex-end;
   min-height: 40px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    border-radius: 10px;
+    background: rgba(10, 12, 20, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.90);
+}
+
+#post-filter-reset.login-btn:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(10, 12, 20, 0.68);
+    transform: none;
+    box-shadow: none;
 }
 
 /* Keep CTA aligned */
@@ -2959,10 +2979,17 @@ select.form-input option {
 /* Replace overlapping breakpoints with a single consistent set */
 @media (max-width: 900px) {
   #post-search.form-input { min-width: 220px; }
+    .home-controls {
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+    }
+    #post-filter-reset.login-btn { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
   .home-controls { align-items: stretch; }
+    .home-controls { grid-template-columns: 1fr; }
+    #post-filter-reset.login-btn { width: 100%; }
 
   .home-control-group {
     flex: 1 1 100%;

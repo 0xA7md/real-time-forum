@@ -15,14 +15,14 @@
 
             <div class="home-controls" role="region" aria-label="Post filter and sort">
                 <div class="home-control-group">
-                    <label class="form-label" for="post-search">Search</label>
-                    <input id="post-search" class="form-input" type="search" placeholder="Search title/content..." />
+                    <label class="form-label" for="post-search">Search Query</label>
+                    <input id="post-search" class="form-input" type="search" placeholder="Title or content" />
                 </div>
 
                 <div class="home-control-group">
                     <label class="form-label" for="post-filter-category">Category</label>
                     <select id="post-filter-category" class="form-input">
-                        <option value="">All</option>
+                        <option value="">All Categories</option>
                         <option value="general">General Discussion</option>
                         <option value="technology">Technology</option>
                         <option value="gaming">Gaming</option>
@@ -33,12 +33,12 @@
                 </div>
 
                 <div class="home-control-group">
-                    <label class="form-label" for="post-sort">Sort</label>
+                    <label class="form-label" for="post-sort">Sort Order</label>
                     <select id="post-sort" class="form-input">
-                        <option value="newest" selected>Newest</option>
-                        <option value="oldest">Oldest</option>
-                        <option value="title_az">Title (A→Z)</option>
-                        <option value="title_za">Title (Z→A)</option>
+                        <option value="newest" selected>Date: Descending</option>
+                        <option value="oldest">Date: Ascending</option>
+                        <option value="title_az">Title: A–Z</option>
+                        <option value="title_za">Title: Z–A</option>
                     </select>
                 </div>
 
@@ -255,7 +255,7 @@ function __setPostsEmptyState(kind) {
         postsContainer.innerHTML = `
             <div class="no-posts">
                 <p>No results match your search/filter.</p>
-                <p style="opacity:0.8; font-size:13px; margin-top:6px;">Try clearing the search, choosing "All" categories, or changing the sort.</p>
+                <p style="opacity:0.8; font-size:13px; margin-top:6px;">Reset filters or refine your query.</p>
             </div>
         `;
         return;
