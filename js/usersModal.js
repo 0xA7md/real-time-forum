@@ -56,7 +56,6 @@
                     <span class="profile-modal-name">@${escapeHtml(nick)}</span>
                     <span class="profile-modal-actions">
                         <button type="button" class="profile-modal-action-btn" data-action="dm" ${online ? '' : 'disabled'}>DM</button>
-                        <button type="button" class="profile-modal-action-btn" data-action="view">View</button>
                     </span>
                 `;
 
@@ -76,14 +75,7 @@
                         return;
                     }
 
-                    // View profile (default)
-                    if (action === 'view' || !action) {
-                        e.preventDefault();
-                        closeModal();
-                        if (typeof navigate === 'function' && id) {
-                            navigate('/profile', 'profile-page');
-                        }
-                    }
+                    // Default click does nothing now (Profile feature removed).
                 });
 
                 body.appendChild(row);

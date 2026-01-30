@@ -67,14 +67,16 @@
                 <button type="button" class="presence-refresh" id="presence-refresh" title="Refresh">Refresh</button>
             </div>
 
-            <div class="presence-section">
-                <div class="presence-section-title">Online <span id="presence-online-count" class="presence-count">0</span></div>
-                <div id="presence-online" class="presence-list"></div>
-            </div>
+            <div class="presence-scroll" role="region" aria-label="Users list">
+                <div class="presence-section">
+                    <div class="presence-section-title">Online <span id="presence-online-count" class="presence-count">0</span></div>
+                    <div id="presence-online" class="presence-list"></div>
+                </div>
 
-            <div class="presence-section">
-                <div class="presence-section-title">Offline <span id="presence-offline-count" class="presence-count">0</span></div>
-                <div id="presence-offline" class="presence-list"></div>
+                <div class="presence-section">
+                    <div class="presence-section-title">Offline <span id="presence-offline-count" class="presence-count">0</span></div>
+                    <div id="presence-offline" class="presence-list"></div>
+                </div>
             </div>
         `;
 
@@ -261,12 +263,14 @@
         shell.innerHTML = `
             <div id="chat-users-screen" class="chat-screen chat-screen-users" aria-label="Direct messages user list">
                 <div class="chat-sidebar-head">
-                    <button type="button" class="chat-icon-btn" id="chat-close" aria-label="Close chat" title="Close">
+                    <button type="button" class="chat-icon-btn" id="chat-close" aria-label="Back" title="Back">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </button>
+
                     <div class="chat-title">Chat</div>
+
                     <button type="button" class="chat-icon-btn" id="chat-refresh" aria-label="Refresh users" title="Refresh">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                             <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -277,31 +281,30 @@
                 <div id="chat-users" class="chat-users"></div>
             </div>
 
-            <div id="chat-chat-screen" class="chat-screen chat-screen-chat" aria-label="Direct messages chat" style="display:none;">
+            <div id="chat-chat-screen" class="chat-screen chat-screen-chat" aria-label="Direct messages chat">
                 <div class="chat-header">
-                    <button type="button" class="chat-icon-btn" id="chat-back" aria-label="Back to users" title="Back">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
-
                     <div class="chat-profile" id="chat-profile" role="group" aria-label="Chat with user">
                         <div id="chat-avatar" class="chat-avatar" aria-hidden="true">U</div>
                         <div class="chat-profile-meta">
                             <div id="chat-with" class="chat-with">Chat</div>
                             <div class="chat-with-sub">
                                 <span id="chat-status-dot" class="user-status-dot offline" aria-hidden="true"></span>
-                                <span id="chat-status-text" class="chat-status-text">Offline</span>
+                                <span id="chat-status-text" class="chat-status-text">Select a user</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div id="chat-messages" class="chat-messages"></div>
+                <div id="chat-empty" class="chat-empty" role="status" aria-live="polite">
+                    <div class="chat-empty-title">No conversation selected</div>
+                    <div class="chat-empty-sub">Choose a user from the left to start chatting.</div>
+                </div>
 
-                <form id="chat-form" class="chat-form">
-                    <input id="chat-input" class="form-input" type="text" placeholder="Type a message..." autocomplete="off" />
-                    <button id="chat-send" class="login-btn" type="submit">Send</button>
+                <div id="chat-messages" class="chat-messages" style="display:none;"></div>
+
+                <form id="chat-form" class="chat-form" style="display:none;">
+                    <input id="chat-input" class="form-input" type="text" placeholder="Type a message..." autocomplete="off" disabled />
+                    <button id="chat-send" class="login-btn" type="submit" disabled>Send</button>
                 </form>
                 <div id="chat-error" class="error-message"></div>
             </div>
@@ -362,17 +365,47 @@
     }
 
     function showUsersScreen() {
-        const users = document.getElementById('chat-users-screen');
-        const chat = document.getElementById('chat-chat-screen');
-        if (users) users.style.display = '';
-        if (chat) chat.style.display = 'none';
+        // Chat list panel removed; keep for compatibility.
+        showChatScreen();
     }
 
     function showChatScreen() {
-        const users = document.getElementById('chat-users-screen');
-        const chat = document.getElementById('chat-chat-screen');
-        if (users) users.style.display = 'none';
-        if (chat) chat.style.display = '';
+        // Single-pane chat layer; no-op hook.
+        return;
+    }
+
+    function syncChatPane() {
+        const empty = document.getElementById('chat-empty');
+        const messages = document.getElementById('chat-messages');
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('chat-input');
+        const send = document.getElementById('chat-send');
+        const hasActive = !!state.activeUser;
+
+        if (empty) empty.style.display = hasActive ? 'none' : 'grid';
+        if (messages) messages.style.display = hasActive ? '' : 'none';
+        if (form) form.style.display = hasActive ? 'flex' : 'none';
+
+        if (!hasActive) {
+            if (input) {
+                input.value = '';
+                input.disabled = true;
+                input.placeholder = 'Select a user to start chatting...';
+            }
+            if (send) send.disabled = true;
+
+            const withEl = document.getElementById('chat-with');
+            const dot = document.getElementById('chat-status-dot');
+            const status = document.getElementById('chat-status-text');
+            const avatar = document.getElementById('chat-avatar');
+            if (withEl) withEl.textContent = 'Chat';
+            if (avatar) avatar.textContent = 'U';
+            if (dot) {
+                dot.classList.remove('online');
+                dot.classList.add('offline');
+            }
+            if (status) status.textContent = 'Select a user';
+        }
     }
 
     function updateChatVisibility() {
@@ -549,6 +582,7 @@
         setActiveHeader(state.activeUser);
         renderUsers();
 
+        syncChatPane();
         showChatScreen();
 
         const box = document.getElementById('chat-messages');
@@ -600,20 +634,27 @@
             topBtn.addEventListener('click', async () => {
                 ensureShell();
                 openDrawer();
-                showUsersScreen();
+                showChatScreen();
+
+                // Fresh open: show blank state until a user is chosen.
+                state.activeUser = null;
+                state.nextBeforeId = 0;
+                state.hasMore = false;
+                const err = document.getElementById('chat-error');
+                if (err) err.textContent = '';
+                const box = document.getElementById('chat-messages');
+                if (box) box.innerHTML = '';
+                syncChatPane();
+
                 try {
                     await loadUsers();
                 } catch {}
+                syncChatPane();
             });
         }
 
         const closeBtn = document.getElementById('chat-close');
         if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-
-        const backBtn = document.getElementById('chat-back');
-        if (backBtn) backBtn.addEventListener('click', () => {
-            showUsersScreen();
-        });
 
         const overlay = document.getElementById('chat-overlay');
         if (overlay) overlay.addEventListener('click', closeDrawer);
@@ -645,6 +686,7 @@
 
                 if (!state.activeUser) {
                     if (err) err.textContent = 'Please select a user';
+                    syncChatPane();
                     return;
                 }
 
@@ -809,7 +851,7 @@
 
         ensureShell();
         openDrawer();
-        showUsersScreen();
+        showChatScreen();
 
         if (!state.meUserId) {
             await getMe();

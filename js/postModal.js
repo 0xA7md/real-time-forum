@@ -39,9 +39,9 @@
                 <div>
                     <div class="post-modal-title">${escapeHtml(post.Title || '')}</div>
                     <div class="post-modal-meta" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; color: rgba(255,255,255,0.7); font-size: 12px;">
-                        <span class="post-category">${escapeHtml(post.Category || '')}</span>
-                        ${authorId ? `<a href="/profile" class="post-author" data-author-link><span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span><span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span></a>` : ''}
+                        ${authorId ? `<span class="post-author post-author--disabled" aria-disabled="true"><span class="post-author-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span><span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span></span>` : ''}
                         <span>${escapeHtml(formattedDate)}</span>
+                        <span class="post-category">${escapeHtml(post.Category || '')}</span>
                     </div>
                 </div>
                 <button type="button" class="post-modal-close" data-close>Close</button>
@@ -65,16 +65,6 @@
             </div>
             <div data-modal-comments></div>
         `;
-
-        // Author link should navigate to profile (and not close modal)
-        modal.querySelector('[data-author-link]')?.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            closeModal(overlay);
-            if (typeof navigate === 'function' && authorId) {
-                navigate('/profile', 'profile-page');
-            }
-        });
 
         overlay.appendChild(modal);
         document.body.appendChild(overlay);

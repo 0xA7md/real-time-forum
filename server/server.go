@@ -3,6 +3,7 @@ package server
 import (
 	"log"
 	"net/http"
+	"os"
 
 	"real-time-forum/api"
 )
@@ -14,8 +15,15 @@ func spaHandler(w http.ResponseWriter, r *http.Request) {
 
 func Server() {
 	// Serve static files (including style.css and js)
-	http.Handle("/js/", http.StripPrefix("/js/", http.FileServer(http.Dir("js"))))
-	http.Handle("/style.css", http.FileServer(http.Dir(".")))
+	// Prevent stale asset caching during development.
+	noCache := func(h http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", "no-store")
+			h.ServeHTTP(w, r)
+		})
+	}
+	http.Handle("/js/", noCache(http.StripPrefix("/js/", http.FileServer(http.Dir("js")))))
+	http.Handle("/style.css", noCache(http.FileServer(http.Dir("."))))
 	http.HandleFunc("/api/register", api.Register)
 	http.HandleFunc("/api/login", api.Login)
 	http.HandleFunc("/api/logout", api.Logout)
@@ -23,15 +31,6 @@ func Server() {
 	http.HandleFunc("/api/posts/get", api.GetPosts)
 	http.HandleFunc("/api/session", api.SessionStatus)
 	http.HandleFunc("/api/user/me", api.UserMe)
-	http.HandleFunc("/api/profile", api.UserMe)      // alias for SPA profile loader
-	http.HandleFunc("/api/user/profile", api.UserMe) // compatibility aliases
-	http.HandleFunc("/api/users/profile", api.UserMe)
-	http.HandleFunc("/api/me/profile", api.UserMe)
-	http.HandleFunc("/api/userinfo", api.UserMe)
-	http.HandleFunc("/api/profile/get", api.UserMe)
-	http.HandleFunc("/api/me", api.UserMe)
-	http.HandleFunc("/api/user", api.UserMe)
-	http.HandleFunc("/api/user/get", api.UserMe)
 	http.HandleFunc("/api/react", api.ReactToPost)
 	http.HandleFunc("/api/comments", api.Comments)
 	http.HandleFunc("/api/users", api.UsersList)
@@ -61,8 +60,13 @@ func Server() {
 		http.FileServer(http.Dir("./")).ServeHTTP(w, r)
 	})
 
-	log.Println("Server running at http://localhost:8081")
-	log.Fatal(http.ListenAndServe(":8081", nil))
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8081"
+	}
+	addr := ":" + port
+	log.Println("Server running at http://localhost" + addr)
+	log.Fatal(http.ListenAndServe(addr, nil))
 }
 
 func startsWith(s, prefix string) bool {

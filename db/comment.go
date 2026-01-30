@@ -10,6 +10,7 @@ type Comment struct {
 	ID        int    `json:"id"`
 	PostID    int    `json:"post_id"`
 	UserID    int    `json:"user_id"`
+	UserName  string `json:"user_name"`
 	Content   string `json:"content"`
 	CreatedAt string `json:"created_at"`
 	Likes     int    `json:"likes"`
@@ -42,10 +43,17 @@ func AddComment(postID, userID int, content string) (*Comment, error) {
 
 	var c Comment
 	err = DB.QueryRow(`
-		SELECT id, post_id, user_id, content, created_at
-		FROM comments
-		WHERE id = ?
-	`, id).Scan(&c.ID, &c.PostID, &c.UserID, &c.Content, &c.CreatedAt)
+		SELECT
+			c.id,
+			c.post_id,
+			c.user_id,
+			COALESCE(NULLIF(TRIM(u.nickname), ''), NULLIF(TRIM(u.email), ''), 'user' || u.User_ID) AS user_name,
+			c.content,
+			c.created_at
+		FROM comments c
+		JOIN users u ON u.User_ID = c.user_id
+		WHERE c.id = ?
+	`, id).Scan(&c.ID, &c.PostID, &c.UserID, &c.UserName, &c.Content, &c.CreatedAt)
 	if err != nil {
 		log.Println("fetch created comment error:", err)
 		return nil, errors.New("failed to create comment")
@@ -60,10 +68,17 @@ func GetCommentsByPostID(postID int) ([]Comment, error) {
 	}
 
 	rows, err := DB.Query(`
-		SELECT id, post_id, user_id, content, created_at
-		FROM comments
-		WHERE post_id = ?
-		ORDER BY created_at ASC
+		SELECT
+			c.id,
+			c.post_id,
+			c.user_id,
+			COALESCE(NULLIF(TRIM(u.nickname), ''), NULLIF(TRIM(u.email), ''), 'user' || u.User_ID) AS user_name,
+			c.content,
+			c.created_at
+		FROM comments c
+		JOIN users u ON u.User_ID = c.user_id
+		WHERE c.post_id = ?
+		ORDER BY c.created_at ASC
 	`, postID)
 	if err != nil {
 		log.Println("query comments error:", err)
@@ -74,7 +89,7 @@ func GetCommentsByPostID(postID int) ([]Comment, error) {
 	var out []Comment
 	for rows.Next() {
 		var c Comment
-		if err := rows.Scan(&c.ID, &c.PostID, &c.UserID, &c.Content, &c.CreatedAt); err != nil {
+		if err := rows.Scan(&c.ID, &c.PostID, &c.UserID, &c.UserName, &c.Content, &c.CreatedAt); err != nil {
 			log.Println("scan comment error:", err)
 			continue
 		}

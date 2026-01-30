@@ -120,7 +120,6 @@ window.createPostElement = function createPostElement(post) {
     postDiv.setAttribute('data-post-id', String(post.PostID ?? post.PostId ?? post.postId ?? ''));
 
     const postId = post.PostID ?? post.PostId ?? post.postId;
-    const authorId = post.UserID ?? post.userId ?? post.user_id;
     const authorNick = post.Nickname ?? post.nickname ?? post.userNickname ?? post.user_nickname;
     const authorInitial = (authorNick || 'U').toString().trim().slice(0, 1).toUpperCase();
     const likes = post.Likes ?? post.likes ?? 0;
@@ -140,7 +139,10 @@ window.createPostElement = function createPostElement(post) {
             <div class="post-meta">
                 <div class="post-info">
 
-                <span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span>
+                <span class="post-user">
+                    <span class="post-user-avatar" aria-hidden="true">${escapeHtml(authorInitial)}</span>
+                    <span class="post-author-handle">@${escapeHtml(authorNick || 'user')}</span>
+                </span>
                       
                 <span class="post-date">${formattedDate}</span>
                 <span class="post-category">${escapeHtml(post.Category)}</span>
@@ -174,15 +176,6 @@ window.createPostElement = function createPostElement(post) {
             </div>
         </div>
     `;
-
-    // Author link should navigate to profile (and not open the post modal)
-    postDiv.querySelector('[data-author-link]')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof navigate === 'function' && authorId) {
-            navigate('/profile', 'profile-page');
-        }
-    });
 
     // Open focused modal when clicking the post card (but not when clicking buttons/inputs)
     postDiv.addEventListener('click', async (e) => {

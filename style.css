@@ -9,6 +9,7 @@
 :root {
     --primary-gradient: linear-gradient(135deg, #00ff88 0%, #00d4ff 100%);
     --bg-gradient: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 30%, #16213e 70%, #0f3460 100%);
+    --bg-solid: #0a0a0f;
     --glass-bg: rgba(255, 255, 255, 0.03);
     --glass-border: rgba(255, 255, 255, 0.08);
     --text-primary: #ffffff;
@@ -24,20 +25,26 @@
 
 /* Fix over-scroll background */
 html {
-    background: var(--bg-gradient);
+    background-color: var(--bg-solid);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
     min-height: 100%;
+    overscroll-behavior: none;
 }
 
 /* Container and body fixes for profile */
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg-gradient);
+    background-color: var(--bg-solid);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
 }
 
 /* NEW POST PAGE STYLES */
@@ -49,6 +56,7 @@ body {
     margin: 0 auto;
     padding: 28px 48px 120px 48px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     min-height: calc(100vh - 100px);
 }
 
@@ -879,6 +887,7 @@ body {
     width: min(560px, 100%);
     max-height: min(78vh, 720px);
     overflow: auto;
+    overscroll-behavior: contain;
     background: rgba(10, 10, 15, 0.90);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 18px;
@@ -1333,6 +1342,7 @@ body::after {
     flex-direction: column;
     position: relative;
     z-index: 1;
+    padding-top: var(--header-height);
 }
 
 /* Header */
@@ -1341,10 +1351,10 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(10, 12, 20, 0.70);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(0, 255, 136, 0.1);
-    position: sticky;
+    position: fixed;
     top: 0;
     left: 0;
     right: 0;
@@ -2464,6 +2474,7 @@ header::before {
     width: min(900px, 100%);
     max-height: min(85vh, 900px);
     overflow: auto;
+    overscroll-behavior: contain;
     background: rgba(10, 10, 15, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 18px;
@@ -2504,6 +2515,11 @@ header::before {
 .post-modal .post-content {
     margin-top: 14px;
     line-height: 1.6;
+}
+
+.post-modal .post-author--disabled {
+    pointer-events: none;
+    cursor: default;
 }
 
 /* Comments (modal) */
@@ -2710,6 +2726,28 @@ header::before {
 
 .post-author-handle {
     color: rgba(255, 255, 255, 0.92);
+}
+
+.post-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.post-user-avatar {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #071018;
+    background: var(--primary-gradient);
+    box-shadow: 0 12px 28px rgba(0, 212, 255, 0.18);
+    flex-shrink: 0;
 }
 
 .post-category {
@@ -3343,30 +3381,47 @@ select.form-input option {
    =========================== */
 
 /* ===========================
-   PRESENCE SIDEBAR (RIGHT)
+   PRESENCE SIDEBAR (LEFT)
    =========================== */
 
 body.presence-open #app {
-    padding-right: min(320px, 28vw);
+    padding-left: min(320px, 28vw);
 }
 
 .presence-shell {
     position: fixed;
     top: var(--header-height);
-    right: 0;
-    height: calc(100dvh - var(--header-height));
+    left: 0;
+    bottom: 0;
     width: min(320px, 28vw);
     display: flex;
     flex-direction: column;
     gap: 12px;
     padding: 14px;
+    overflow: hidden;
     background: rgba(10, 12, 20, 0.55);
-    border-left: 1px solid rgba(255, 255, 255, 0.10);
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    box-shadow: -24px 0 90px rgba(0, 0, 0, 0.35);
-    z-index: 120;
+    box-shadow: 24px 0 90px rgba(0, 0, 0, 0.35);
+    z-index: 90;
 }
+
+.presence-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 2px;
+}
+
+.presence-scroll::-webkit-scrollbar { width: 8px; }
+.presence-scroll::-webkit-scrollbar-track { background: transparent; }
+.presence-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
+.presence-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
 
 .presence-head {
     display: flex;
@@ -3397,7 +3452,6 @@ body.presence-open #app {
 }
 
 .presence-section {
-    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -3419,17 +3473,11 @@ body.presence-open #app {
 }
 
 .presence-list {
-    overflow-y: auto;
+    overflow: visible;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding-right: 2px;
 }
-
-.presence-list::-webkit-scrollbar { width: 8px; }
-.presence-list::-webkit-scrollbar-track { background: transparent; }
-.presence-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 4px; }
-.presence-list::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
 
 .presence-user {
     display: flex;
@@ -3504,7 +3552,7 @@ body.presence-open #app {
 }
 
 @media (max-width: 980px) {
-    body.presence-open #app { padding-right: 0; }
+    body.presence-open #app { padding-left: 0; }
     .presence-shell { display: none !important; }
 }
 
@@ -3559,31 +3607,35 @@ body.presence-open #app {
     pointer-events: auto;
 }
 
-/* Left-side drawer */
+/* Full-page layered chat */
 .chat-shell {
     position: fixed;
     top: var(--header-height);
-    bottom: 0;
     left: 0;
-    width: min(420px, 92vw);
+    right: 0;
+    bottom: 0;
     height: calc(100dvh - var(--header-height));
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: clamp(280px, 34vw, 420px) 1fr;
     background: rgba(10, 12, 20, 0.55);
-    border-right: 1px solid rgba(255, 255, 255, 0.10);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 24px 90px rgba(0, 0, 0, 0.55);
+    border-radius: 18px;
     overflow: hidden;
     z-index: 150;
-    transform: translateX(-110%);
+    transform: translateY(10px);
     opacity: 0;
     pointer-events: none;
     transition: transform 0.22s ease, opacity 0.22s ease;
+
+    --chat-topbar-height: 60px;
+    --chat-topbar-bg: rgba(255, 255, 255, 0.03);
+    --chat-topbar-border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .chat-shell.open {
-    transform: translateX(0);
+    transform: translateY(0);
     opacity: 1;
     pointer-events: auto;
 }
@@ -3599,21 +3651,43 @@ body.presence-open #app {
     opacity: 0.35;
 }
 
+/* Unified top bar strip across both panes */
+.chat-shell::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--chat-topbar-height);
+    background: var(--chat-topbar-bg);
+    border-bottom: var(--chat-topbar-border);
+    z-index: 0;
+}
+
 .chat-screen {
     display: flex;
     flex-direction: column;
     height: 100%;
     min-height: 0;
+    min-width: 0;
+}
+
+.chat-screen-users {
+    border-right: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .chat-sidebar-head {
-    padding: 14px 16px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    gap: 10px;
+    min-height: var(--chat-topbar-height);
+    border-bottom: none;
+    background: transparent;
     flex-shrink: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .chat-icon-btn {
@@ -3657,11 +3731,35 @@ body.presence-open #app {
 
 .chat-users {
     flex: 1;
-    overflow-y: auto;
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
     padding: 10px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+/* Chat empty state (right pane) */
+.chat-empty {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.chat-empty-title {
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+}
+
+.chat-empty-sub {
+    font-size: 13px;
+    color: rgba(184, 184, 200, 0.85);
 }
 
 .chat-users::-webkit-scrollbar {
@@ -3800,9 +3898,12 @@ body.presence-open #app {
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.03);
+    min-height: var(--chat-topbar-height);
+    border-bottom: none;
+    background: transparent;
     flex-shrink: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .chat-profile {
@@ -3811,7 +3912,7 @@ body.presence-open #app {
     gap: 10px;
     flex: 1;
     min-width: 0;
-    margin-left: 6px;
+    margin-left: 0;
     background: transparent;
     border: none;
     color: inherit;
@@ -4047,14 +4148,12 @@ body.presence-open #app {
 
 /* CHAT EMPTY STATE */
 .chat-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: rgba(184, 184, 200, 0.85);
-    font-size: 13px;
+    flex: 1;
+    display: grid;
+    place-items: center;
     padding: 24px;
     text-align: center;
+    color: rgba(255, 255, 255, 0.82);
 }
 
 /* ERROR MESSAGE */

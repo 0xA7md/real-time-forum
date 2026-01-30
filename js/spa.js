@@ -102,10 +102,8 @@ async function updateAuthUI() {
     const logoutBtn = document.getElementById('logout-btn');
     const loginLink = document.getElementById('login-link');
     const registerLink = document.getElementById('register-link');
-    const profileLink = document.getElementById('profile-link');
 
     const path = location.pathname.replace(/\/+$/, '') || '/';
-    const onProfile = path === '/profile';
     const onAuthPage = path === '/' || path === '/login' || path === '/register';
 
     // Always prefer server session state.
@@ -122,7 +120,6 @@ async function updateAuthUI() {
         if (logoutBtn) logoutBtn.style.display = 'flex';
         if (loginLink) loginLink.style.display = 'none';
         if (registerLink) registerLink.style.display = 'none';
-        if (profileLink) profileLink.style.display = onProfile ? 'none' : 'flex';
 
         // Refresh nickname from server.
         try {
@@ -156,7 +153,6 @@ async function updateAuthUI() {
     if (logoutBtn) logoutBtn.style.display = 'none';
     if (loginLink) loginLink.style.display = 'inline-flex';
     if (registerLink) registerLink.style.display = 'inline-flex';
-    if (profileLink) profileLink.style.display = 'none';
 }
 
 function logout() {
@@ -191,7 +187,7 @@ function logout() {
 async function route() {
     const path = location.pathname.replace(/\/+$/, '') || '/';
 
-    // Clear presence target to avoid stale updates (profile.js sets this when needed).
+    // Clear presence target (kept for compatibility).
     window.__currentProfileUserId = null;
 
     if (path === '/') {
@@ -259,23 +255,6 @@ async function route() {
         return;
     }
 
-    if (path === '/profile') {
-        const ok = await isAuthenticated();
-        if (!ok) {
-            history.replaceState({}, '', '/login');
-            showPage('login-page');
-            await updateAuthUI();
-            return;
-        }
-
-        showPage('profile-page');
-        await updateAuthUI();
-        if (typeof window.loadProfilePage === 'function') {
-            await window.loadProfilePage();
-        }
-        return;
-    }
-
     // Unknown route: send to login or home depending on auth.
     const ok = await isAuthenticated();
     if (ok) {
@@ -298,8 +277,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Update UI on page load
     updateAuthUI();
-
-    // Profile page bindings are attached when the profile page is rendered.
 
     // Attach handlers to logo
     const logo = document.getElementById('app-logo');

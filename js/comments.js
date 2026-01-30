@@ -110,12 +110,34 @@
         const createdAt = c.created_at || c.createdAt;
         const dateStr = createdAt ? new Date(createdAt).toLocaleString() : '';
 
+        const commentUserId = c.user_id ?? c.userId ?? c.UserID ?? c.UserId;
+        const userNameRaw = c.user_name || c.userName || c.nickname || c.Nickname || '';
+        const userName = String(userNameRaw || '').trim();
+        const userLabel = userName ? '@' + userName : (commentUserId ? 'User #' + String(commentUserId) : 'User');
+        const userInitial = (String(userName || userLabel || '?').trim().charAt(0) || '?').toUpperCase();
+
         row.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <div style="font-size:12px; color: rgba(255,255,255,0.65);">${escapeHtml(dateStr)}</div>
+                <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                    <div style="width:26px; height:26px; border-radius:10px; display:grid; place-items:center; font-weight:900; color:#071018; background: var(--primary-gradient); flex-shrink:0;">${escapeHtml(userInitial)}</div>
+                    <div style="min-width:0; display:flex; flex-direction:column; gap:2px;">
+                        <div style="font-weight:900; font-size:13px; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(userLabel)}</div>
+                        <div style="font-size:12px; color: rgba(255,255,255,0.65);">${escapeHtml(dateStr)}</div>
+                    </div>
+                </div>
                 <div style="display:flex; gap:8px; align-items:center;">
-                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="like">Like (<span data-comment-reaction-count="likes">${likes}</span>)</button>
-                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="dislike">Dislike (<span data-comment-reaction-count="dislikes">${dislikes}</span>)</button>
+                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="like" aria-label="Like" title="Like">
+                        <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 11v10H4a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3Zm2 10h8.2a3 3 0 0 0 2.96-2.5l1.1-7A3 3 0 0 0 20.3 8H14V5.2a2.2 2.2 0 0 0-3.9-1.4L9 5.2V21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="reaction-count" data-comment-reaction-count="likes">${likes}</span>
+                    </button>
+                    <button class="reaction-btn" type="button" data-comment-reaction-btn data-comment-id="${commentId}" data-reaction="dislike" aria-label="Dislike" title="Dislike">
+                        <svg class="reaction-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 13V3H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3Zm2-10h8.2a3 3 0 0 1 2.96 2.5l1.1 7A3 3 0 0 1 20.3 16H14v2.8a2.2 2.2 0 0 1-3.9 1.4L9 18.8V3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="reaction-count" data-comment-reaction-count="dislikes">${dislikes}</span>
+                    </button>
                 </div>
             </div>
             <div style="white-space: pre-wrap; word-break: break-word; margin-top:8px;">${escapeHtml(c.content || c.Content || '')}</div>
