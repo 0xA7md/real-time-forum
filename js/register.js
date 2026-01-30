@@ -1,77 +1,76 @@
-// Inject register page HTML (index.html is just a shell)
-(function injectRegisterPage() {
-    if (typeof window.ensurePage !== 'function') return;
-    window.ensurePage(
-        'register-page',
-        'register-content',
-        'none',
-        `
-        <div class="register-form-container">
-            <div class="register-header">
-                <div class="register-badge">Create your account</div>
-                <h2 class="register-title">Join the conversation</h2>
-                <p class="register-subtitle">Sign up to post, comment, and chat in real time.</p>
+// Render register page HTML into #app
+window.renderRegisterPage = function renderRegisterPage() {
+    const app = document.getElementById('app');
+    if (!app) return;
+
+    app.innerHTML = `
+        <div id="register-page" class="register-content">
+            <div class="register-form-container">
+                <div class="register-header">
+                    <div class="register-badge">Create your account</div>
+                    <h2 class="register-title">Join the conversation</h2>
+                    <p class="register-subtitle">Sign up to post, comment, and chat in real time.</p>
+                </div>
+
+                <form id="register-form" class="register-form">
+                    <div class="form-row">
+                        <div>
+                            <label for="nickname" class="form-label">Nickname</label>
+                            <input type="text" id="nickname" class="form-input" placeholder="Your nickname" required>
+                        </div>
+                        <div>
+                            <label for="age" class="form-label">Age</label>
+                            <input type="number" id="age" class="form-input" placeholder="Your age" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="gender" class="form-label">Gender</label>
+                            <select id="gender" class="form-input" required>
+                                <option value="">Select gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" id="firstName" class="form-input" placeholder="First name" required>
+                        </div>
+                        <div>
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" id="lastName" class="form-input" placeholder="Last name" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
+                        </div>
+
+                        <div>
+                            <label for="retypePassword" class="form-label">Retype Password</label>
+                            <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="register-submit-btn">Create Account</button>
+                </form>
+
+                <p id="register-error" class="error-message"></p>
             </div>
-
-            <form id="register-form" class="register-form">
-                <div class="form-row">
-                    <div>
-                        <label for="nickname" class="form-label">Nickname</label>
-                        <input type="text" id="nickname" class="form-input" placeholder="Your nickname" required>
-                    </div>
-                    <div>
-                        <label for="age" class="form-label">Age</label>
-                        <input type="number" id="age" class="form-input" placeholder="Your age" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <label for="gender" class="form-label">Gender</label>
-                        <select id="gender" class="form-input" required>
-                            <option value="">Select gender</option>
-                            <option value="male">Male</option>
-                            <option value="female">Female</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <label for="firstName" class="form-label">First Name</label>
-                        <input type="text" id="firstName" class="form-input" placeholder="First name" required>
-                    </div>
-                    <div>
-                        <label for="lastName" class="form-label">Last Name</label>
-                        <input type="text" id="lastName" class="form-input" placeholder="Last name" required>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div>
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
-                    </div>
-
-                    <div>
-                        <label for="retypePassword" class="form-label">Retype Password</label>
-                        <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="register-submit-btn">Create Account</button>
-            </form>
-
-            <p id="register-error" class="error-message"></p>
         </div>
-        `
-    );
-})();
+    `;
+};
 
 function initRegisterPage() {
     const form = document.getElementById('register-form');
@@ -169,6 +168,4 @@ function initRegisterPage() {
     });
 }
 
-if (typeof window.registerPageInit === 'function') {
-    window.registerPageInit('register-page', initRegisterPage);
-}
+window.initRegisterPage = initRegisterPage;

@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"real-time-forum/api"
 )
@@ -42,6 +43,13 @@ func Server() {
 
 	// SPA handler for all other routes
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		// Prevent odd paths like '/login/api/login' from being handled by the SPA.
+		// Real API routes are registered explicitly under '/api/...'.
+		if strings.Contains(r.URL.Path, "/api") && !startsWith(r.URL.Path, "/api") || strings.Contains(r.URL.Path, "/js/") && !startsWith(r.URL.Path, "/js/") {
+			http.Error(w, "Unauthorized", http.StatusUnauthorized)
+			return
+		}
+
 		// Block any unknown /api paths from falling through to the static file server
 		// (prevents directory listing like /api/)
 		if startsWith(r.URL.Path, "/api") {

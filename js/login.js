@@ -1,35 +1,34 @@
-// Inject login page HTML (index.html is just a shell)
-(function injectLoginPage() {
-    if (typeof window.ensurePage !== 'function') return;
-    window.ensurePage(
-        'login-page',
-        'login-content',
-        'none',
-        `
-        <div class="login-form-container">
-            <div class="login-header">
-                <div class="login-badge">Welcome back</div>
-                <h2 class="login-title">Log in</h2>
-                <p class="login-subtitle">Access your account to continue.</p>
+// Render login page HTML into #app
+window.renderLoginPage = function renderLoginPage() {
+    const app = document.getElementById('app');
+    if (!app) return;
+
+    app.innerHTML = `
+        <div id="login-page" class="login-content">
+            <div class="login-form-container">
+                <div class="login-header">
+                    <div class="login-badge">Welcome back</div>
+                    <h2 class="login-title">Log in</h2>
+                    <p class="login-subtitle">Access your account to continue.</p>
+                </div>
+
+                <form id="login-form" class="login-form">
+                    <div>
+                        <label for="login-identifier" class="form-label">Nickname or Email</label>
+                        <input type="text" id="login-identifier" class="form-input" placeholder="Nickname or email" required>
+                    </div>
+                    <div>
+                        <label for="login-password" class="form-label">Password</label>
+                        <input type="password" id="login-password" class="form-input" placeholder="Your password" required>
+                    </div>
+                    <button type="submit" class="login-submit-btn">Login</button>
+                </form>
+
+                <p id="login-error" class="error-message"></p>
             </div>
-
-            <form id="login-form" class="login-form">
-                <div>
-                    <label for="login-identifier" class="form-label">Nickname or Email</label>
-                    <input type="text" id="login-identifier" class="form-input" placeholder="Nickname or email" required>
-                </div>
-                <div>
-                    <label for="login-password" class="form-label">Password</label>
-                    <input type="password" id="login-password" class="form-input" placeholder="Your password" required>
-                </div>
-                <button type="submit" class="login-submit-btn">Login</button>
-            </form>
-
-            <p id="login-error" class="error-message"></p>
         </div>
-        `
-    );
-})();
+    `;
+};
 
 function initLoginPage() {
     const form = document.getElementById('login-form');
@@ -135,13 +134,4 @@ function initLoginPage() {
     });
 }
 
-function __safeInitLoginPage() {
-    // If the login form exists in the DOM, ensure handlers are bound.
-    if (document.getElementById('login-form')) {
-        initLoginPage();
-    }
-}
-
-if (typeof window.registerPageInit === 'function') {
-    window.registerPageInit('login-page', __safeInitLoginPage);
-}
+window.initLoginPage = initLoginPage;

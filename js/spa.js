@@ -1,57 +1,16 @@
 // Single-root SPA rendering:
-// Pages register templates via ensurePage(), and showPage() replaces #app HTML each time.
-// This keeps DevTools clean (only the active page exists in the DOM).
-function ensurePage(pageId, className, _initialDisplay, html) {
-    if (!pageId) return null;
-    if (!window.__pageTemplates) window.__pageTemplates = {};
-    window.__pageTemplates[pageId] = {
-        className: className || '',
-        html: html || '',
-    };
-    return null;
-}
-
-window.ensurePage = ensurePage;
-
-window.registerPageInit = function registerPageInit(pageId, initFn) {
-    if (!pageId || typeof initFn !== 'function') return;
-    if (!window.__pageInits) window.__pageInits = {};
-    window.__pageInits[pageId] = initFn;
-};
-
-function renderPage(pageId) {
-    const root = document.getElementById('app');
-    if (!root) return;
-
-    const tpl = window.__pageTemplates && window.__pageTemplates[pageId];
-    if (!tpl) {
-        root.innerHTML = `<div class="error-message">Page not found.</div>`;
-        return;
-    }
-
-    const cls = (tpl.className || '').toString();
-    root.innerHTML = `<div id="${pageId}" class="${cls}">${tpl.html || ''}</div>`;
-}
-
-function showPage(pageId) {
-    renderPage(pageId);
-
+// Each page provides window.render*Page() to inject HTML into #app,
+// and window.init*Page() to bind events after injection.
+function __clearBootingClass() {
     if (document.documentElement) {
         document.documentElement.classList.remove('app-booting');
     }
+}
 
-    try {
-        const init = window.__pageInits && window.__pageInits[pageId];
-        if (typeof init === 'function') init();
-    } catch (e) {
-        console.error('page init error:', pageId, e);
-    }
-
-    try {
-        window.dispatchEvent(new CustomEvent('page:shown', { detail: { pageId } }));
-    } catch {
-        // CustomEvent may not exist in older environments; ignore.
-    }
+function __renderNotFound() {
+    const root = document.getElementById('app');
+    if (!root) return;
+    root.innerHTML = `<div class="error-message">Page not found.</div>`;
 }
 
 // Hide all pages ASAP to avoid initial flash before route() runs.
@@ -61,7 +20,7 @@ function showPage(pageId) {
     }
 })();
 
-function navigate(path, pageId) {
+function navigate(path, _pageId) {
     history.pushState({}, '', path);
     // Use the router so page-specific loaders (like profile) run.
     route();
@@ -194,12 +153,15 @@ async function route() {
         const ok = await isAuthenticated();
         if (ok) {
             history.replaceState({}, '', '/home');
-            showPage('home-page');
+            if (typeof window.renderHomePage === 'function') window.renderHomePage();
+            if (typeof window.initHomePage === 'function') window.initHomePage();
         } else {
             history.replaceState({}, '', '/login');
-            showPage('login-page');
+            if (typeof window.renderLoginPage === 'function') window.renderLoginPage();
+            if (typeof window.initLoginPage === 'function') window.initLoginPage();
         }
         await updateAuthUI();
+        __clearBootingClass();
         return;
     }
 
@@ -207,11 +169,14 @@ async function route() {
         const ok = await isAuthenticated();
         if (ok) {
             history.replaceState({}, '', '/home');
-            showPage('home-page');
+            if (typeof window.renderHomePage === 'function') window.renderHomePage();
+            if (typeof window.initHomePage === 'function') window.initHomePage();
         } else {
-            showPage('register-page');
+            if (typeof window.renderRegisterPage === 'function') window.renderRegisterPage();
+            if (typeof window.initRegisterPage === 'function') window.initRegisterPage();
         }
         await updateAuthUI();
+        __clearBootingClass();
         return;
     }
 
@@ -219,11 +184,14 @@ async function route() {
         const ok = await isAuthenticated();
         if (ok) {
             history.replaceState({}, '', '/home');
-            showPage('home-page');
+            if (typeof window.renderHomePage === 'function') window.renderHomePage();
+            if (typeof window.initHomePage === 'function') window.initHomePage();
         } else {
-            showPage('login-page');
+            if (typeof window.renderLoginPage === 'function') window.renderLoginPage();
+            if (typeof window.initLoginPage === 'function') window.initLoginPage();
         }
         await updateAuthUI();
+        __clearBootingClass();
         return;
     }
 
@@ -231,13 +199,17 @@ async function route() {
         const ok = await isAuthenticated();
         if (!ok) {
             history.replaceState({}, '', '/login');
-            showPage('login-page');
+            if (typeof window.renderLoginPage === 'function') window.renderLoginPage();
+            if (typeof window.initLoginPage === 'function') window.initLoginPage();
             await updateAuthUI();
+            __clearBootingClass();
             return;
         }
 
-        showPage('home-page');
+        if (typeof window.renderHomePage === 'function') window.renderHomePage();
+        if (typeof window.initHomePage === 'function') window.initHomePage();
         await updateAuthUI();
+        __clearBootingClass();
         return;
     }
 
@@ -245,13 +217,17 @@ async function route() {
         const ok = await isAuthenticated();
         if (!ok) {
             history.replaceState({}, '', '/login');
-            showPage('login-page');
+            if (typeof window.renderLoginPage === 'function') window.renderLoginPage();
+            if (typeof window.initLoginPage === 'function') window.initLoginPage();
             await updateAuthUI();
+            __clearBootingClass();
             return;
         }
 
-        showPage('newpost-page');
+        if (typeof window.renderNewPostPage === 'function') window.renderNewPostPage();
+        if (typeof window.initNewPostPage === 'function') window.initNewPostPage();
         await updateAuthUI();
+        __clearBootingClass();
         return;
     }
 
@@ -259,13 +235,18 @@ async function route() {
     const ok = await isAuthenticated();
     if (ok) {
         history.replaceState({}, '', '/home');
-        showPage('home-page');
+        if (typeof window.renderHomePage === 'function') window.renderHomePage();
+        if (typeof window.initHomePage === 'function') window.initHomePage();
     } else {
         history.replaceState({}, '', '/login');
-        showPage('login-page');
+        if (typeof window.renderLoginPage === 'function') window.renderLoginPage();
+        if (typeof window.initLoginPage === 'function') window.initLoginPage();
     }
     await updateAuthUI();
+    __clearBootingClass();
 }
+
+window.navigate = navigate;
 
 window.addEventListener('popstate', route);
 document.addEventListener('DOMContentLoaded', () => {

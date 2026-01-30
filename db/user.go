@@ -5,8 +5,15 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 
+	"github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
+)
+
+var (
+	ErrNicknameExists = errors.New("nickname already exists")
+	ErrEmailExists    = errors.New("email already exists")
 )
 
 type User struct {
@@ -38,6 +45,25 @@ func AddUser(nickname, email, password string, age int, gender, firstName, lastN
 	`, nickname, email, hashedPassword, age, gender, firstName, lastName)
 	if err != nil {
 		log.Println("insert user error:", err)
+		// Surface precise duplicate errors for UNIQUE constraints.
+		// SQLite error strings look like: "UNIQUE constraint failed: users.email"
+		errStr := err.Error()
+		if strings.Contains(errStr, "UNIQUE constraint failed") {
+			if strings.Contains(errStr, "users.nickname") {
+				return ErrNicknameExists
+			}
+			if strings.Contains(errStr, "users.email") {
+				return ErrEmailExists
+			}
+		}
+
+		if se, ok := err.(sqlite3.Error); ok {
+			if se.ExtendedCode == sqlite3.ErrConstraintUnique {
+				// If we can't identify which column, keep it generic.
+				return errors.New("user exists")
+			}
+		}
+
 		return errors.New("failed to create user")
 	}
 
@@ -62,7 +88,6 @@ func CheckUser(identifier, password string) error {
 
 	return nil
 }
-
 
 func GetUserID(r *http.Request) (int, error) {
 	cookie, err := r.Cookie("Session_Token")
@@ -140,4 +165,38 @@ func GetUserByNickname(nickname string) (*User, error) {
 	}
 
 	return &u, nil
+}
+
+func NicknameExists(nickname string) (bool, error) {
+	if nickname == "" {
+		return false, nil
+	}
+	var one int
+	err := DB.QueryRow(`
+		SELECT 1 FROM users WHERE nickname COLLATE NOCASE = ? LIMIT 1
+	`, nickname).Scan(&one)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
+}
+
+func EmailExists(email string) (bool, error) {
+	if email == "" {
+		return false, nil
+	}
+	var one int
+	err := DB.QueryRow(`
+		SELECT 1 FROM users WHERE email COLLATE NOCASE = ? LIMIT 1
+	`, email).Scan(&one)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
 }

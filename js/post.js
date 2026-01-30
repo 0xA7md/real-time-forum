@@ -1,69 +1,68 @@
-// Inject new post page HTML (index.html is just a shell)
-(function injectNewPostPage() {
-    if (typeof window.ensurePage !== 'function') return;
-    window.ensurePage(
-        'newpost-page',
-        'newpost-page',
-        'none',
-        `
-        <div class="newpost-topbar" aria-label="Create post header">
-            <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
-            <div class="newpost-topbar-title">
-                <h2 class="newpost-page-title">New Post</h2>
+// Render new post page HTML into #app
+window.renderNewPostPage = function renderNewPostPage() {
+    const app = document.getElementById('app');
+    if (!app) return;
+
+    app.innerHTML = `
+        <div id="newpost-page" class="newpost-page">
+            <div class="newpost-topbar" aria-label="Create post header">
+                <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
+                <div class="newpost-topbar-title">
+                    <h2 class="newpost-page-title">New Post</h2>
+                </div>
+            </div>
+
+            <div class="newpost-grid">
+                <form id="newpost-form" class="newpost-form newpost-form--pro">
+                    <section class="newpost-pane newpost-pane--main glass-card" aria-label="Post editor">
+                        <div class="newpost-card-head">
+                            <h3 class="newpost-card-title">Post</h3>
+                        </div>
+
+                        <div class="newpost-fields">
+                            <div class="newpost-field">
+                                <label for="post-title" class="form-label">Title</label>
+                                <input type="text" id="post-title" class="form-input" placeholder="Post title" required>
+                            </div>
+
+                            <div class="newpost-field">
+                                <label for="post-content" class="form-label">Content</label>
+                                <textarea id="post-content" class="form-input post-textarea" placeholder="Write your post..." rows="12" required></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="newpost-pane newpost-pane--side glass-card" aria-label="Post settings">
+                        <div class="newpost-card-head">
+                            <h3 class="newpost-card-title">Settings</h3>
+                        </div>
+
+                        <div class="newpost-fields">
+                            <div class="newpost-field">
+                                <label for="post-category" class="form-label">Category</label>
+                                <select id="post-category" class="form-input" required>
+                                    <option value="general" selected>General Discussion</option>
+                                    <option value="technology">Technology</option>
+                                    <option value="gaming">Gaming</option>
+                                    <option value="sports">Sports</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="newpost-actions">
+                                <button type="submit" class="newpost-submit-btn">Publish</button>
+                            </div>
+
+                            <p id="newpost-error" class="error-message"></p>
+                            <p id="newpost-success" class="success-message"></p>
+                        </div>
+                    </aside>
+                </form>
             </div>
         </div>
-
-        <div class="newpost-grid">
-            <form id="newpost-form" class="newpost-form newpost-form--pro">
-                <section class="newpost-pane newpost-pane--main glass-card" aria-label="Post editor">
-                    <div class="newpost-card-head">
-                        <h3 class="newpost-card-title">Post</h3>
-                    </div>
-
-                    <div class="newpost-fields">
-                        <div class="newpost-field">
-                            <label for="post-title" class="form-label">Title</label>
-                            <input type="text" id="post-title" class="form-input" placeholder="Post title" required>
-                        </div>
-
-                        <div class="newpost-field">
-                            <label for="post-content" class="form-label">Content</label>
-                            <textarea id="post-content" class="form-input post-textarea" placeholder="Write your post..." rows="12" required></textarea>
-                        </div>
-                    </div>
-                </section>
-
-                <aside class="newpost-pane newpost-pane--side glass-card" aria-label="Post settings">
-                    <div class="newpost-card-head">
-                        <h3 class="newpost-card-title">Settings</h3>
-                    </div>
-
-                    <div class="newpost-fields">
-                        <div class="newpost-field">
-                            <label for="post-category" class="form-label">Category</label>
-                            <select id="post-category" class="form-input" required>
-                                <option value="general" selected>General Discussion</option>
-                                <option value="technology">Technology</option>
-                                <option value="gaming">Gaming</option>
-                                <option value="sports">Sports</option>
-                                <option value="entertainment">Entertainment</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-
-                        <div class="newpost-actions">
-                            <button type="submit" class="newpost-submit-btn">Publish</button>
-                        </div>
-
-                        <p id="newpost-error" class="error-message"></p>
-                        <p id="newpost-success" class="success-message"></p>
-                    </div>
-                </aside>
-            </form>
-        </div>
-        `
-    );
-})();
+    `;
+};
 
 function initNewPostPage() {
     const form = document.getElementById('newpost-form');
@@ -74,9 +73,7 @@ function initNewPostPage() {
     form.addEventListener('submit', handleCreatePost);
 }
 
-if (typeof window.registerPageInit === 'function') {
-    window.registerPageInit('newpost-page', initNewPostPage);
-}
+window.initNewPostPage = initNewPostPage;
 
 async function handleCreatePost(e) {
     e.preventDefault();

@@ -462,14 +462,7 @@ body {
     border-color: rgba(0, 212, 255, 0.55);
 }
 
-/* Suppress repeated timestamps in a tight burst */
-.chat-msg.chat-msg--compact-time .chat-msg-date {
-    display: none;
-}
-
-.chat-msg.chat-msg--compact-time .chat-msg-head {
-    display: none;
-}
+/* Note: DM messages must always show sender + sent time. */
 .follow-btn.is-following {
     background: #11182a;
     color: #d8e2ff;
@@ -4009,13 +4002,13 @@ body.presence-open #app {
     padding: 14px 14px 18px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 23px;
     min-height: 0;
     background: transparent;
 }
 
 .chat-messages::-webkit-scrollbar {
-    width: 8px;
+    width: 10;
 }
 
 .chat-messages::-webkit-scrollbar-track {
@@ -4037,7 +4030,7 @@ body.presence-open #app {
     animation: fadeIn 0.15s ease;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 23px;
 }
 
 .chat-msg.mine {
@@ -4062,9 +4055,9 @@ body.presence-open #app {
 }
 
 .chat-msg-user {
-    font-weight: 700;
+    font-weight: 8px;
     color: rgba(184, 184, 200, 0.85);
-    font-size: 11px;
+    font-size: 15px;
 }
 
 .chat-msg-date {
@@ -4073,10 +4066,10 @@ body.presence-open #app {
 }
 
 .chat-bubble {
-    max-width: 70%;
+    max-width: 50%;
     padding: 10px 12px;
     border-radius: 16px;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.4;
     word-wrap: break-word;
     color: rgba(255, 255, 255, 0.94);
@@ -4119,18 +4112,7 @@ body.presence-open #app {
     flex-shrink: 0;
 }
 
-.chat-form .form-input {
-    flex: 1;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 14px;
-    padding: 10px 12px;
-    color: rgba(230, 238, 255, 0.95);
-    font-size: 13px;
-    font-family: inherit;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    min-height: 38px;
-}
+.chat-form .form-input { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 10px 12px; color: rgba(230, 238, 255, 0.95); font-size: 20px; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; min-height: 60px; }
 
 .chat-form .form-input::placeholder {
     color: rgba(184, 184, 200, 0.75);

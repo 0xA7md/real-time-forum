@@ -163,7 +163,13 @@
      function formatDate(v) {
         if (!v) return '';
         const d = new Date(v);
-        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString([], {
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
     }
 
     function createMessageRow(m) {
@@ -176,8 +182,15 @@
         const createdMs = m.createdAt ? Date.parse(m.createdAt) : 0;
         row.dataset.createdAtMs = String(Number.isFinite(createdMs) ? createdMs : 0);
 
+        const myNick = state.me?.nickname ?? state.me?.Nickname ?? '';
+        const senderNick = mine ? myNick : (m.senderNick ?? m.senderNickname ?? '');
+        const senderLabel = senderNick ? `@${senderNick}` : `User ${m.senderId}`;
+
         row.innerHTML = `
-            <div class="chat-msg-head">${formatDate(m.createdAt)}</div>
+            <div class="chat-msg-head">
+                <span class="chat-msg-user">${escapeHtml(senderLabel)}</span>
+                <span class="chat-msg-date">${escapeHtml(formatDate(m.createdAt))}</span>
+            </div>
             <div class="chat-bubble">${escapeHtml(m.content)}</div>
         `;
 
