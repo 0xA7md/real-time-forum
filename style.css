@@ -49,6 +49,19 @@ body {
 
 /* NEW POST PAGE STYLES */
 
+/* New Post page: restrained SaaS palette (scoped) */
+.newpost-page {
+    --np-surface: var(--glass-bg);
+    --np-surface-2: var(--input-bg);
+    --np-border: var(--glass-border);
+    --np-border-strong: rgba(255, 255, 255, 0.14);
+    --np-text: rgba(255, 255, 255, 0.92);
+    --np-muted: rgba(184, 184, 200, 0.82);
+    --np-accent: rgba(0, 212, 255, 0.95);
+    --np-accent-2: rgba(0, 255, 136, 0.95);
+    --np-focus: rgba(0, 212, 255, 0.16);
+}
+
 /* New Post Page Layout */
 .newpost-page {
     flex: 1;
@@ -58,6 +71,12 @@ body {
     overflow-y: auto;
     overscroll-behavior: contain;
     min-height: calc(100vh - 100px);
+}
+
+@media (max-width: 860px) {
+    .newpost-page {
+        padding: 22px 20px 120px 20px;
+    }
 }
 
 /* New Post Header Section */
@@ -79,7 +98,8 @@ body {
 .newpost-topbar-title {
     display: flex;
     align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    gap: 6px;
     min-width: 0;
     justify-self: center;
     text-align: center;
@@ -87,8 +107,17 @@ body {
 
 .newpost-topbar-title .newpost-page-title {
     margin: 0;
-    font-size: 34px;
-    line-height: 1.1;
+    font-size: 30px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.newpost-page-subtitle {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 14px;
+    line-height: 1.55;
+    color: rgba(184, 184, 200, 0.84);
 }
 
 .newpost-header-section::after {
@@ -104,15 +133,12 @@ body {
 }
 
 .newpost-page-title {
-    font-size: 48px;
-    font-weight: 900;
-    line-height: 1.1;
-    margin-bottom: 16px;
-    background: linear-gradient(135deg, #ffffff 0%, #00ff88 50%, #00d4ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: -0.02em;
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.08;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.94);
+    letter-spacing: -0.03em;
 }
 
 .newpost-badge {
@@ -147,8 +173,8 @@ body {
 /* New Post professional two-panel layout */
 .newpost-form.newpost-form--pro {
     display: grid;
-    grid-template-columns: 1.6fr 0.9fr;
-    gap: 18px;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
     align-items: start;
 }
 
@@ -157,7 +183,7 @@ body {
 }
 
 .newpost-pane--side {
-    padding: 18px;
+    padding: 20px;
 }
 
 .newpost-fields {
@@ -167,25 +193,21 @@ body {
 }
 
 .newpost-pane--side .newpost-actions {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: stretch;
-    gap: 10px;
+    margin-top: 10px;
     padding-top: 14px;
-    margin-top: 6px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .newpost-pane--side .newpost-actions .newpost-submit-btn {
     width: 100%;
     min-width: 0;
-    padding: 14px 16px;
-    border-radius: 14px;
-    box-shadow: 0 14px 34px rgba(0, 212, 255, 0.22);
+    padding: 12px 16px;
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(0, 212, 255, 0.18);
 }
 
 .newpost-pane--side .newpost-actions .newpost-submit-btn:hover {
-    box-shadow: 0 18px 44px rgba(0, 212, 255, 0.30);
+    box-shadow: 0 16px 34px rgba(0, 212, 255, 0.26);
 }
 
 .glass-card {
@@ -197,6 +219,18 @@ body {
     backdrop-filter: blur(12px);
     position: relative;
     overflow: hidden;
+}
+
+/* New Post cards: less glow, more product-like */
+.newpost-page .glass-card {
+    background: var(--np-surface);
+    border-color: var(--np-border);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38);
+}
+
+.newpost-page .glass-card::before {
+    opacity: 0.22;
+    background: linear-gradient(90deg, rgba(0, 212, 255, 0.0), rgba(0, 212, 255, 0.72), rgba(0, 255, 136, 0.60), rgba(0, 212, 255, 0.0));
 }
 
 .glass-card::before {
@@ -217,21 +251,20 @@ body {
 
 /* Create-post form controls (scoped) */
 .newpost-page .form-input {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: var(--np-surface-2);
+    border: 1px solid var(--input-border);
     border-radius: 14px;
-    padding: 14px 14px;
-    color: #e6eeff;
+    padding: 0 14px;
+    color: rgba(237, 242, 255, 0.96);
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
-    display: flex;
-    align-items: center;
-    line-height: 1.5;
-    height: auto;
-    min-height: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 .newpost-page .form-input::placeholder { 
-    color: rgba(184, 184, 200, 0.8);
+    color: rgba(184, 184, 200, 0.78);
     text-align: center;
 }
 
@@ -239,7 +272,7 @@ body {
     outline: none;
     border-color: rgba(0, 212, 255, 0.55);
     background: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.12);
+    box-shadow: 0 0 0 4px var(--np-focus);
 }
 
 .newpost-page textarea.form-input {
@@ -250,6 +283,7 @@ body {
     overflow: auto;
     display: block;
     padding: 14px 14px;
+    height: auto;
 }
 
 .newpost-page select.form-input {
@@ -263,12 +297,9 @@ body {
         calc(100% - 12px) calc(50% - 2px);
     background-size: 6px 6px, 6px 6px;
     background-repeat: no-repeat;
-    padding-right: 34px;
-    display: flex;
-    align-items: center;
-    line-height: 1.5;
-    height: auto;
-    min-height: 44px;
+    padding-right: 38px;
+    height: 44px;
+    line-height: 44px;
 }
 
 .newpost-row {
@@ -281,14 +312,14 @@ body {
 
 .newpost-submit-btn {
     width: 100%;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #00ff88, #00d4ff);
-    color: #0a0b14;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.95), rgba(0, 255, 136, 0.90));
+    color: #071018;
     font-weight: 800;
-    border: none;
+    border: 1px solid rgba(0, 212, 255, 0.35);
     cursor: pointer;
-    box-shadow: 0 12px 32px rgba(0, 212, 255, 0.25);
+    box-shadow: 0 12px 28px rgba(0, 212, 255, 0.18);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     position: relative;
     overflow: hidden;
@@ -308,8 +339,13 @@ body {
 
 .newpost-submit-btn:hover::after { opacity: 1; }
 
-.newpost-submit-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(0, 212, 255, 0.35); }
+.newpost-submit-btn:hover { transform: translateY(-1px); box-shadow: 0 16px 34px rgba(0, 212, 255, 0.26); }
 .newpost-submit-btn:active { transform: translateY(0); }
+
+.newpost-submit-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.18), 0 16px 34px rgba(0, 212, 255, 0.22);
+}
 
 .form-card-header {
     text-align: center;
@@ -345,20 +381,29 @@ body {
 
 .newpost-card-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    padding-bottom: 14px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .newpost-card-title {
     margin: 0;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.06em;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.10em;
     text-transform: uppercase;
-    color: rgba(184, 184, 200, 0.95);
+    color: rgba(196, 204, 224, 0.92);
+}
+
+.newpost-card-subtitle {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(170, 178, 200, 0.82);
+    text-align: right;
 }
 
 .newpost-form-grid {
@@ -373,22 +418,44 @@ body {
     gap: 8px;
 }
 
+.newpost-page .form-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(210, 216, 235, 0.86);
+}
+
+.newpost-status {
+    margin-top: 2px;
+}
+
 .newpost-field--full {
     grid-column: 1 / -1;
 }
 
 .newpost-actions {
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
+    justify-content: stretch;
+    align-items: stretch;
+    flex-direction: column;
     gap: 10px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 14px;
+    margin-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .newpost-actions .newpost-submit-btn {
-    width: auto;
-    min-width: 180px;
+    width: 100%;
+    min-width: 0;
+}
+
+.newpost-actions-hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(175, 182, 204, 0.78);
+    text-align: center;
 }
 
 @media (max-width: 860px) {
@@ -409,7 +476,7 @@ body {
     }
 
     .newpost-topbar-title .newpost-page-title {
-        font-size: 30px;
+        font-size: 26px;
     }
 
     .newpost-actions {
@@ -3600,10 +3667,34 @@ body.presence-open #app {
     color: rgba(255, 255, 255, 0.92);
     font-weight: 800;
     font-size: 12px;
-    padding: 8px 10px;
+    padding: 0;
     border-radius: 12px;
     cursor: pointer;
     flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.presence-dm svg {
+    width: 16px;
+    height: 16px;
+}
+
+.presence-dm:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: rgba(0, 212, 255, 0.35);
+    background: rgba(0, 212, 255, 0.06);
+    box-shadow: 0 12px 30px rgba(0, 212, 255, 0.14);
+}
+
+.presence-dm:focus-visible {
+    outline: none;
+    border-color: rgba(0, 212, 255, 0.55);
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.18);
 }
 
 .presence-dm:disabled {
@@ -3798,6 +3889,32 @@ body.presence-open #app {
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+/* Chat layer: reuse presence sidebar list layout */
+.chat-shell .chat-screen-users .presence-scroll {
+    flex: 1;
+    padding: 10px;
+}
+
+.chat-shell .chat-screen-users .presence-user.active {
+    border-color: rgba(0, 212, 255, 0.35);
+    background: rgba(0, 212, 255, 0.06);
+}
+
+.chat-shell .presence-unread {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    padding: 2px 8px;
+    min-width: 22px;
+    height: 18px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #071018;
+    background: var(--primary-gradient);
 }
 
 /* Chat empty state (right pane) */

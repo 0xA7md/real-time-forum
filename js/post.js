@@ -9,6 +9,7 @@ window.renderNewPostPage = function renderNewPostPage() {
                 <a href="/home" class="btn-back" onclick="navigate('/home','home-page'); return false;">Home</a>
                 <div class="newpost-topbar-title">
                     <h2 class="newpost-page-title">New Post</h2>
+                    <p class="newpost-page-subtitle">Write something worth discussing. Keep it clear, structured, and respectful.</p>
                 </div>
             </div>
 
@@ -17,12 +18,13 @@ window.renderNewPostPage = function renderNewPostPage() {
                     <section class="newpost-pane newpost-pane--main glass-card" aria-label="Post editor">
                         <div class="newpost-card-head">
                             <h3 class="newpost-card-title">Post</h3>
+                            <p class="newpost-card-subtitle">Add a short title and the main content of your post.</p>
                         </div>
 
                         <div class="newpost-fields">
                             <div class="newpost-field">
                                 <label for="post-title" class="form-label">Title</label>
-                                <input type="text" id="post-title" class="form-input" placeholder="Post title" required>
+                                <input type="text" id="post-title" class="form-input" placeholder="Post title" maxlength="120" required>
                             </div>
 
                             <div class="newpost-field">
@@ -35,9 +37,10 @@ window.renderNewPostPage = function renderNewPostPage() {
                     <aside class="newpost-pane newpost-pane--side glass-card" aria-label="Post settings">
                         <div class="newpost-card-head">
                             <h3 class="newpost-card-title">Settings</h3>
+                            <p class="newpost-card-subtitle">Choose where your post belongs and publish when ready.</p>
                         </div>
 
-                        <div class="newpost-fields">
+                        <div class="newpost-fields newpost-settings">
                             <div class="newpost-field">
                                 <label for="post-category" class="form-label">Category</label>
                                 <select id="post-category" class="form-input" required>
@@ -50,12 +53,15 @@ window.renderNewPostPage = function renderNewPostPage() {
                                 </select>
                             </div>
 
-                            <div class="newpost-actions">
-                                <button type="submit" class="newpost-submit-btn">Publish</button>
+                            <div class="newpost-status" aria-live="polite">
+                                <p id="newpost-error" class="error-message"></p>
+                                <p id="newpost-success" class="success-message"></p>
                             </div>
 
-                            <p id="newpost-error" class="error-message"></p>
-                            <p id="newpost-success" class="success-message"></p>
+                            <div class="newpost-actions" aria-label="Publish actions">
+                                <button type="submit" class="newpost-submit-btn">Publish</button>
+                                <p class="newpost-actions-hint">You can edit after publishing.</p>
+                            </div>
                         </div>
                     </aside>
                 </form>

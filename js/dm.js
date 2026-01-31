@@ -128,7 +128,26 @@
                     <span class="presence-name">@${escapeHtml(u.nickname)}</span>
                     <span class="presence-last">${last}</span>
                 </span>
-                <button type="button" class="presence-dm" title="${u.online ? 'DM' : 'View messages'}">${u.online ? 'DM' : 'View'}</button>
+                <button
+                    type="button"
+                    class="presence-dm"
+                    aria-label="${u.online ? 'Direct message' : 'View messages'}"
+                    title="${u.online ? 'Direct message' : 'View messages'}"
+                >
+                    ${u.online
+                        ? `
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-4 3v-3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M8 11h8M8 14h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        `
+                        : `
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                            </svg>
+                        `}
+                </button>
             `;
 
             const dmBtn = row.querySelector('.presence-dm');
@@ -291,7 +310,18 @@
                         </svg>
                     </button>
                 </div>
-                <div id="chat-users" class="chat-users"></div>
+
+                <div class="presence-scroll" role="region" aria-label="Users list">
+                    <div class="presence-section">
+                        <div class="presence-section-title">Online <span id="chat-presence-online-count" class="presence-count">0</span></div>
+                        <div id="chat-presence-online" class="presence-list"></div>
+                    </div>
+                    <div class="presence-section">
+                        <div class="presence-section-title">Offline <span id="chat-presence-offline-count" class="presence-count">0</span></div>
+                        <div id="chat-presence-offline" class="presence-list"></div>
+                    </div>
+                    <div id="chat-users" class="chat-users" style="display:none;"></div>
+                </div>
             </div>
 
             <div id="chat-chat-screen" class="chat-screen chat-screen-chat" aria-label="Direct messages chat">
@@ -432,6 +462,97 @@
     }
 
     function renderUsers() {
+        const onlineBox = document.getElementById('chat-presence-online');
+        const offlineBox = document.getElementById('chat-presence-offline');
+        const onlineCount = document.getElementById('chat-presence-online-count');
+        const offlineCount = document.getElementById('chat-presence-offline-count');
+
+        // New sidebar (presence-style)
+        if (onlineBox && offlineBox) {
+            onlineBox.innerHTML = '';
+            offlineBox.innerHTML = '';
+
+            const users = Array.isArray(state.users) ? state.users : [];
+            const online = users.filter((u) => !!u.online);
+            const offline = users.filter((u) => !u.online);
+            if (onlineCount) onlineCount.textContent = String(online.length);
+            if (offlineCount) offlineCount.textContent = String(offline.length);
+
+            const renderRow = (u) => {
+                const row = document.createElement('div');
+                row.className = 'presence-user' + (u.online ? ' online' : ' offline') + (state.activeUser && Number(state.activeUser.userId) === Number(u.userId) ? ' active' : '');
+
+                const letter = (u.nickname || 'U').toString().trim().slice(0, 1).toUpperCase();
+                const last = escapeHtml((u.lastMessage || '').slice(0, 28));
+                const unreadCount = getUnreadCount(u.userId);
+                const unreadLabel = unreadCount > 99 ? '99+' : String(unreadCount);
+
+                row.innerHTML = `
+                    <span class="presence-avatar" aria-hidden="true">${escapeHtml(letter)}</span>
+                    <span class="user-status-dot ${u.online ? 'online' : 'offline'}" aria-hidden="true"></span>
+                    <span class="presence-meta">
+                        <span class="presence-name">
+                            @${escapeHtml(u.nickname)}
+                            ${unreadCount > 0 ? `<span class="presence-unread" aria-label="${unreadCount} unread messages">${escapeHtml(unreadLabel)}</span>` : ''}
+                        </span>
+                        <span class="presence-last">${last}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="presence-dm"
+                        aria-label="${u.online ? 'Direct message' : 'View messages'}"
+                        title="${u.online ? 'Direct message' : 'View messages'}"
+                    >
+                        ${u.online
+                            ? `
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-4 3v-3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M8 11h8M8 14h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                            `
+                            : `
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                            `}
+                    </button>
+                `;
+
+                const actionBtn = row.querySelector('.presence-dm');
+                if (actionBtn) {
+                    actionBtn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        try {
+                            await openConversation(u);
+                        } catch {
+                            // handled by chat error UI
+                        }
+                    });
+                }
+
+                row.addEventListener('click', async () => {
+                    try {
+                        await openConversation(u);
+                    } catch {
+                        // handled by chat error UI
+                    }
+                });
+
+                return row;
+            };
+
+            if (online.length === 0 && offline.length === 0) {
+                offlineBox.innerHTML = '<div class="profile-modal-empty">No users</div>';
+                return;
+            }
+
+            online.forEach((u) => onlineBox.appendChild(renderRow(u)));
+            offline.forEach((u) => offlineBox.appendChild(renderRow(u)));
+            return;
+        }
+
+        // Fallback (legacy chat list)
         const box = document.getElementById('chat-users');
         if (!box) return;
         box.innerHTML = '';
