@@ -3573,9 +3573,38 @@ body.presence-open #app {
     color: rgba(255, 255, 255, 0.92);
     font-weight: 700;
     font-size: 12px;
-    padding: 8px 10px;
+    padding: 0;
     border-radius: 12px;
     cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.presence-refresh svg {
+    width: 18px;
+    height: 18px;
+}
+
+.presence-refresh:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: rgba(0, 212, 255, 0.35);
+    background: rgba(0, 212, 255, 0.06);
+    box-shadow: 0 12px 30px rgba(0, 212, 255, 0.14);
+}
+
+.presence-refresh:focus-visible {
+    outline: none;
+    border-color: rgba(0, 212, 255, 0.55);
+    box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.18);
+}
+
+.presence-refresh:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 .presence-section {

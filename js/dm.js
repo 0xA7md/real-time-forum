@@ -64,7 +64,12 @@
         shell.innerHTML = `
             <div class="presence-head">
                 <div class="presence-title">Users</div>
-                <button type="button" class="presence-refresh" id="presence-refresh" title="Refresh">Refresh</button>
+                <button type="button" class="presence-refresh" id="presence-refresh" aria-label="Refresh" title="Refresh">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+                        <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                </button>
             </div>
 
             <div class="presence-scroll" role="region" aria-label="Users list">
