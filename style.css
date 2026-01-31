@@ -223,9 +223,17 @@ body {
     padding: 14px 14px;
     color: #e6eeff;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    height: auto;
+    min-height: 44px;
 }
 
-.newpost-page .form-input::placeholder { color: rgba(184, 184, 200, 0.8); }
+.newpost-page .form-input::placeholder { 
+    color: rgba(184, 184, 200, 0.8);
+    text-align: center;
+}
 
 .newpost-page .form-input:focus {
     outline: none;
@@ -240,6 +248,8 @@ body {
     resize: vertical;
     max-height: 520px;
     overflow: auto;
+    display: block;
+    padding: 14px 14px;
 }
 
 .newpost-page select.form-input {
@@ -254,6 +264,11 @@ body {
     background-size: 6px 6px, 6px 6px;
     background-repeat: no-repeat;
     padding-right: 34px;
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    height: auto;
+    min-height: 44px;
 }
 
 .newpost-row {
@@ -1064,7 +1079,7 @@ body {
     max-height: 300px;
     transition: all 0.3s ease;
     backdrop-filter: blur(10px);
-    line-height: 1.5;
+    line-height: 1.6;
 }
 
 .form-textarea::placeholder {
@@ -1291,11 +1306,12 @@ body {
 }
 
 /* Focus states for new post page */
-.form-textarea:focus,
-.form-input:focus,
-.submit-btn:focus {
-    outline: 2px solid #00ff88;
-    outline-offset: 2px;
+.form-input {
+    text-align: center;
+}
+
+.form-input::placeholder {
+    text-align: center;
 }
 
 /* Subtle Background Pattern */
@@ -2534,10 +2550,15 @@ header::before {
     border-radius: 12px;
     padding: 12px 12px;
     color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
+    min-height: 40px;
 }
 
 .comment-input::placeholder {
     color: rgba(255, 255, 255, 0.55);
+    text-align: center;
 }
 
 .comment-input:focus {
@@ -2874,14 +2895,19 @@ header::before {
     background: rgba(10, 12, 20, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 10px;
-  color: var(--text-primary);
-  min-height: 40px; /* match header buttons */
+    color: var(--text-primary);
+    min-height: 40px; /* match header buttons */
     font-weight: 700;
     letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
+    padding: 10px 14px;
 }
 
 .home-controls .form-input::placeholder {
     color: rgba(184, 184, 200, 0.72);
+    text-align: center;
 }
 
 .home-controls .form-input:hover {
@@ -2936,6 +2962,9 @@ select.form-input {
     border-radius: 12px;
 
     padding-right: 42px; /* room for arrow */
+    padding-left: 14px;
+    padding-top: 12px;
+    padding-bottom: 12px;
 
     background-image:
         linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.65) 50%),
@@ -2950,6 +2979,11 @@ select.form-input {
         6px 6px,
         1px 1.6em;
     background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    line-height: 1.5;
+    min-height: 44px;
+    text-align: center;
 }
 
 select.form-input:hover {
@@ -2967,6 +3001,8 @@ select.form-input:focus {
 select.form-input option {
     background: #0f1322;
     color: var(--text-primary);
+    text-align: center;
+    padding: 8px 14px;
 }
 
 /* Replace overlapping breakpoints with a single consistent set */
@@ -3130,6 +3166,9 @@ select.form-input option {
     font-size: 14px;
     transition: all 0.2s ease;
     backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
 }
 
 /* Match number inputs (Age) with theme by removing native spinners */
@@ -3150,6 +3189,7 @@ select.form-input option {
 .login-form .form-input::placeholder,
 .register-form .form-input::placeholder {
     color: rgba(255, 255, 255, 0.6);
+    text-align: center;
 }
 
 .login-form .form-input:focus,
@@ -4112,10 +4152,11 @@ body.presence-open #app {
     flex-shrink: 0;
 }
 
-.chat-form .form-input { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 10px 12px; color: rgba(230, 238, 255, 0.95); font-size: 20px; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; min-height: 60px; }
+.chat-form .form-input { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 10px 12px; color: rgba(230, 238, 255, 0.95); font-size: 20px; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; min-height: 60px; display: flex; align-items: center; line-height: 1.4; }
 
 .chat-form .form-input::placeholder {
     color: rgba(184, 184, 200, 0.75);
+    text-align: center;
 }
 
 .chat-form .form-input:focus {
