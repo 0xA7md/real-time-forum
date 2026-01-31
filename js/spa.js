@@ -42,6 +42,7 @@ function apiUrl(path) {
 if (typeof window.__currentProfileUserId === 'undefined') {
     window.__currentProfileUserId = null;
 }
+// FLAG: No internal references found; retained as possible public API for external modules.
 
 async function isAuthenticated() {
     try {
@@ -54,6 +55,7 @@ async function isAuthenticated() {
 
 // Used by profile.js and any other modules that need auth state.
 window.isAuthenticated = isAuthenticated;
+// FLAG: No internal references found; retained as possible public API for external modules.
 
 async function updateAuthUI() {
     const currentUserSpan = document.getElementById('current-user');
