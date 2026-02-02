@@ -3,6 +3,8 @@ package db
 import (
 	"errors"
 	"log"
+	"strings"
+	"unicode"
 )
 
 type Post struct {
@@ -19,9 +21,37 @@ type Post struct {
 	CommentsCount int
 }
 
+var allowedPostCategories = map[string]struct{}{
+	"general":       {},
+	"technology":    {},
+	"gaming":        {},
+	"sports":        {},
+	"entertainment": {},
+	"other":         {},
+}
+
+func normalizePostContent(content string) string {
+	// Keep internal newlines, but normalize Windows newlines and strip trailing whitespace/newlines.
+	content = strings.ReplaceAll(content, "\r\n", "\n")
+	content = strings.TrimRightFunc(content, func(r rune) bool {
+		return unicode.IsSpace(r)
+	})
+	return content
+}
+
 func AddPost(userID int, title, content, category string) error {
-	if title == "" || content == "" {
-		return errors.New("title and content are required")
+	title = strings.TrimSpace(title)
+	content = normalizePostContent(content)
+	category = strings.ToLower(strings.TrimSpace(category))
+
+	if title == "" {
+		return errors.New("title is required")
+	}
+	if strings.TrimSpace(content) == "" {
+		return errors.New("the post is empty")
+	}
+	if _, ok := allowedPostCategories[category]; !ok {
+		return errors.New("invalid category")
 	}
 
 	if userID <= 0 {

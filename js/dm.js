@@ -351,7 +351,7 @@
                 <div id="chat-messages" class="chat-messages" style="display:none;"></div>
 
                 <form id="chat-form" class="chat-form" style="display:none;">
-                    <input id="chat-input" class="form-input" type="text" placeholder="Type a message..." autocomplete="off" disabled />
+                    <textarea id="chat-input" class="form-input" placeholder="Type a message..." autocomplete="off" disabled></textarea>
                     <button id="chat-send" class="login-btn" type="submit" disabled>Send</button>
                 </form>
                 <div id="chat-error" class="error-message"></div>
@@ -872,9 +872,17 @@
             input.addEventListener('change', updateComposerState);
             input.addEventListener('keydown', (e) => {
                 if (e.key !== 'Enter') return;
+                // Shift+Enter inserts a newline. Enter sends the message.
+                if (e.shiftKey) return;
+
+                e.preventDefault();
                 const v = (input.value || '').trim();
-                if (!v) {
-                    e.preventDefault();
+                if (!v) return;
+
+                if (typeof form?.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    document.getElementById('chat-send')?.click();
                 }
             });
         }

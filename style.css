@@ -430,6 +430,46 @@ body {
     margin-top: 2px;
 }
 
+/* New Post validation messages */
+.newpost-page #newpost-error.error-message,
+.newpost-page #newpost-success.success-message {
+    display: none;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 650;
+    backdrop-filter: blur(14px);
+}
+
+.newpost-page #newpost-error.error-message:not(:empty) {
+    display: block;
+    background: rgba(255, 71, 87, 0.10);
+    border: 1px solid rgba(255, 71, 87, 0.35);
+    color: #ffb3ba;
+    box-shadow: 0 10px 30px rgba(255, 71, 87, 0.10);
+}
+
+.newpost-page #newpost-success.success-message:not(:empty) {
+    display: block;
+    background: rgba(0, 255, 136, 0.10);
+    border: 1px solid rgba(0, 255, 136, 0.35);
+    color: rgba(210, 255, 235, 0.95);
+    box-shadow: 0 10px 30px rgba(0, 255, 136, 0.10);
+}
+
+/* New Post field error highlight */
+.newpost-page .form-input.input-error {
+    border-color: rgba(255, 71, 87, 0.65);
+    box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.12);
+}
+
+.newpost-page .form-input.input-error:focus {
+    border-color: rgba(255, 71, 87, 0.85);
+    box-shadow: 0 0 0 4px rgba(255, 71, 87, 0.16);
+}
+
 .newpost-field--full {
     grid-column: 1 / -1;
 }
@@ -3818,6 +3858,7 @@ body.presence-open #app {
     font-size: 15px;
     line-height: 1.4;
     word-wrap: break-word;
+    white-space: pre-wrap;
     color: rgba(255, 255, 255, 0.94);
     animation: messageBubble 0.15s ease;
 }
@@ -3858,7 +3899,7 @@ body.presence-open #app {
     flex-shrink: 0;
 }
 
-.chat-form .form-input { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 10px 12px; color: rgba(230, 238, 255, 0.95); font-size: 20px; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; min-height: 60px; display: flex; align-items: center; line-height: 1.4; }
+.chat-form .form-input { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 10px 12px; color: rgba(230, 238, 255, 0.95); font-size: 20px; font-family: inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; min-height: 60px; display: block; line-height: 1; resize: none; overflow-y: auto; }
 
 .chat-form .form-input::placeholder {
     color: rgba(184, 184, 200, 0.75);

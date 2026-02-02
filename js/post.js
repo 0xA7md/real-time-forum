@@ -81,18 +81,69 @@ function initNewPostPage() {
 
 window.initNewPostPage = initNewPostPage;
 
+function normalizePostContent(raw) {
+    if (typeof raw !== 'string') return '';
+    // Normalize Windows newlines and trim trailing whitespace/newlines only.
+    return raw.replace(/\r\n/g, '\n').replace(/[ \t\n\r]+$/g, '');
+}
+
+function setFieldError(el, hasError) {
+    if (!el) return;
+    el.classList.toggle('input-error', !!hasError);
+}
+
+function clearNewPostMessages() {
+    const errorElement = document.getElementById('newpost-error');
+    const successElement = document.getElementById('newpost-success');
+    if (errorElement) errorElement.textContent = '';
+    if (successElement) successElement.textContent = '';
+}
+
 async function handleCreatePost(e) {
     e.preventDefault();
 
-    const title = document.getElementById('post-title').value;
-    const content = document.getElementById('post-content').value;
-    const category = document.getElementById('post-category').value;
+    const titleEl = document.getElementById('post-title');
+    const contentEl = document.getElementById('post-content');
+    const categoryEl = document.getElementById('post-category');
     const errorElement = document.getElementById('newpost-error');
     const successElement = document.getElementById('newpost-success');
 
-    // Clear previous messages
-    errorElement.textContent = '';
-    successElement.textContent = '';
+    clearNewPostMessages();
+    setFieldError(titleEl, false);
+    setFieldError(contentEl, false);
+    setFieldError(categoryEl, false);
+
+    const title = (titleEl?.value || '').trim();
+    const content = normalizePostContent(contentEl?.value || '');
+    const category = (categoryEl?.value || '').trim();
+
+    // Write normalized values back into the form so the user sees what will be sent.
+    if (titleEl) titleEl.value = title;
+    if (contentEl) contentEl.value = content;
+
+    if (!title) {
+        if (errorElement) errorElement.textContent = 'Title is required.';
+        setFieldError(titleEl, true);
+        titleEl?.focus?.();
+        return;
+    }
+
+    // Required: content must contain something other than whitespace/newlines.
+    if (!content || content.trim().length === 0) {
+        if (errorElement) errorElement.textContent = 'The post is empty. Content is required.';
+        setFieldError(contentEl, true);
+        contentEl?.focus?.();
+        return;
+    }
+
+    // Client-side category guard (server still validates).
+    const allowedCategories = new Set(['general', 'technology', 'gaming', 'sports', 'entertainment', 'other']);
+    if (!allowedCategories.has(category)) {
+        if (errorElement) errorElement.textContent = 'Invalid category selected.';
+        setFieldError(categoryEl, true);
+        categoryEl?.focus?.();
+        return;
+    }
 
     try {
         const url = (typeof apiUrl === 'function') ? apiUrl('/api/posts') : '/api/posts';
@@ -113,6 +164,9 @@ async function handleCreatePost(e) {
             successElement.textContent = 'Post created successfully!';
             // Reset form
             document.getElementById('newpost-form').reset();
+            setFieldError(titleEl, false);
+            setFieldError(contentEl, false);
+            setFieldError(categoryEl, false);
             
             // Navigate to home page after a delay
             setTimeout(() => {
