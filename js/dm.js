@@ -458,14 +458,21 @@
 
     function updateChatVisibility() {
         const authed = !!state.meUserId;
-        setTopButtonVisible(authed);
-        if (!authed) closeDrawer();
+        const path = location.pathname.replace(/\/+$/, '') || '/';
+        const onAuthPage = path === '/' || path === '/login' || path === '/register';
 
-        // Presence sidebar: visible after login on all pages
-        setPresenceVisible(authed);
-        if (authed) renderPresenceUsers();
+        // Avoid showing chat UI on auth screens (prevents layout shifts / flashes).
+        const visible = authed && !onAuthPage;
+        setTopButtonVisible(visible);
+
+        if (!visible) {
+            closeDrawer();
+        }
+
+        // Presence sidebar: authenticated non-auth pages.
+        setPresenceVisible(visible);
+        if (visible) renderPresenceUsers();
     }
-
     function renderUsers() {
         const onlineBox = document.getElementById('chat-presence-online');
         const offlineBox = document.getElementById('chat-presence-offline');
