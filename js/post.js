@@ -63,6 +63,10 @@ window.renderNewPostPage = function renderNewPostPage() {
                                 <p class="newpost-actions-hint">You can edit after publishing.</p>
                             </div>
                         </div>
+
+                        <div class="newpost-users" aria-label="Users">
+                            <div id="app-users-panel" class="users-panel"></div>
+                        </div>
                     </aside>
                 </form>
             </div>
@@ -77,6 +81,11 @@ function initNewPostPage() {
     form.dataset.bound = '1';
 
     form.addEventListener('submit', handleCreatePost);
+
+    // If DM module is loaded, render the injected users list panel.
+    if (typeof window.refreshUsersPanel === 'function') {
+        window.refreshUsersPanel();
+    }
 }
 
 window.initNewPostPage = initNewPostPage;
