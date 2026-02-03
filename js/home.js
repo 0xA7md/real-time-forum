@@ -18,6 +18,14 @@ window.renderHomePage = function renderHomePage() {
                         <h2 class="home-page-title">Recent Discussions</h2>
                         <p class="home-subtitle">Join the conversation</p>
 
+                        <a href="/newpost" class="create-post-btn" onclick="navigate('/newpost', 'newpost-page'); return false;" id="top-create-post">+ Create Post</a>
+
+                        <button id="chat-top-btn" class="chat-top-btn" type="button" style="display:none;" aria-label="Open chat" title="Chat">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M7.8 19.5c.9-1 2-1.5 3.4-1.5h4.2c3 0 5.4-2.1 5.4-4.7V8.7C20.8 6.1 18.4 4 15.4 4H8.6C5.6 4 3.2 6.1 3.2 8.7v4.6c0 1.6.9 3 2.4 3.9V20a.9.9 0 0 0 1.5.7l.7-.7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                        </button>
+
                         <div class="home-controls" role="region" aria-label="Post filter and sort">
                             <div class="home-control-group">
                                 <label class="form-label" for="post-search">Search Query</label>
@@ -75,6 +83,9 @@ function initHomePage() {
     if (typeof window.refreshUsersPanel === 'function') {
         window.refreshUsersPanel();
     }
+
+    // Let DM drawer re-check visibility now that Home DOM is injected.
+    window.dispatchEvent(new Event('navigation-changed'));
 }
 
 window.initHomePage = initHomePage;

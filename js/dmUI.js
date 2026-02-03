@@ -480,22 +480,21 @@
     const bindUI = () => {
         if (bindUI.bound) return;
         bindUI.bound = true;
-        const topBtn = document.getElementById('chat-top-btn');
-        if (topBtn) {
-            topBtn.addEventListener('click', async () => {
-                ensureShell();
-                openDrawer();
-                const err = document.getElementById('chat-error');
-                if (err) err.textContent = '';
-                const box = document.getElementById('chat-messages');
-                if (box) box.innerHTML = '';
-                syncChatPane();
-                try {
-                    await service.refreshUsers();
-                } catch {}
-                renderPresencePanels();
-            });
-        }
+        document.addEventListener('click', async (event) => {
+            const btn = event.target?.closest?.('#chat-top-btn');
+            if (!btn) return;
+            ensureShell();
+            openDrawer();
+            const err = document.getElementById('chat-error');
+            if (err) err.textContent = '';
+            const box = document.getElementById('chat-messages');
+            if (box) box.innerHTML = '';
+            syncChatPane();
+            try {
+                await service.refreshUsers();
+            } catch {}
+            renderPresencePanels();
+        });
 
         const closeBtn = document.getElementById('chat-close');
         if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
@@ -563,8 +562,15 @@
         }
     };
 
-    const updateChatVisibility = () => {
-        const authed = !!service.getCurrentUser();
+    const updateChatVisibility = async () => {
+        let authed = !!service.getCurrentUser();
+        if (!authed && typeof window.isAuthenticated === 'function') {
+            try {
+                authed = await window.isAuthenticated();
+            } catch {
+                authed = false;
+            }
+        }
         const path = location.pathname.replace(/\/+$/, '') || '/';
         const onAuthPage = path === '/' || path === '/login' || path === '/register';
         const visible = authed && !onAuthPage;
@@ -626,11 +632,14 @@
         updateChatVisibility();
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
+    const boot = () => {
+        if (boot.bound) return;
+        boot.bound = true;
         ensureShell();
         bindUI();
         service.init().catch((err) => console.error('DMService init error:', err));
         updateChatVisibility();
+
         window.addEventListener('auth-changed', () => {
             service.init().catch((err) => console.error('DMService re-init error:', err));
             updateChatVisibility();
@@ -638,7 +647,13 @@
         window.addEventListener('navigation-changed', updateChatVisibility);
         window.addEventListener('popstate', updateChatVisibility);
         window.addEventListener('hashchange', updateChatVisibility);
-    });
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+    } else {
+        boot();
+    }
 
     window.refreshUsersPanel = renderInjectedUsersPanel;
     window.openDMWithUser = openDMFromGlobal;

@@ -23,7 +23,9 @@
         <header>
             <div class="logo" id="app-logo" role="button" tabindex="0" aria-label="Go to main page">Real‑Time Forum</div>
             <div class="auth-buttons">
-             
+             <span id="current-user" class="current-user" style="display:none;">
+                    Logged in as <strong id="user-username"></strong>
+                </span>
                 <a href="/login" class="login-btn" onclick="navigate('/login','login-page'); return false;" id="login-link">Login</a>
                 <a href="/register" class="login-btn" onclick="navigate('/register', 'register-page'); return false;" id="register-link">Register</a>
                
