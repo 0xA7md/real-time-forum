@@ -124,10 +124,9 @@
             host.innerHTML = `
                 <div class="presence-head">
                     <div class="presence-title">Users</div>
-                    <button type="button" class="presence-refresh" id="app-users-refresh" aria-label="Refresh" title="Refresh">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
-                            <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+                    <button id="chat-top-btn" class="presence-refresh" type="button" aria-label="Open chat" title="Chat">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7.8 19.5c.9-1 2-1.5 3.4-1.5h4.2c3 0 5.4-2.1 5.4-4.7V8.7C20.8 6.1 18.4 4 15.4 4H8.6C5.6 4 3.2 6.1 3.2 8.7v4.6c0 1.6.9 3 2.4 3.9V20a.9.9 0 0 0 1.5.7l.7-.7Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
                     </button>
                 </div>
@@ -145,7 +144,6 @@
                 </div>
             `;
 
-            host.querySelector('#app-users-refresh')?.addEventListener('click', () => service.refreshUsers().catch(() => {}));
             host.dataset.presenceBootstrapped = '1';
         }
 
@@ -199,12 +197,6 @@
 
                     <div class="chat-title">Chat</div>
 
-                    <button type="button" class="chat-icon-btn" id="chat-refresh" aria-label="Refresh users" title="Refresh">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M20 12a8 8 0 1 1-2.3-5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-                            <path d="M20 4v6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-                        </svg>
-                    </button>
                 </div>
 
                 <div class="presence-scroll" role="region" aria-label="Users list">
@@ -503,9 +495,6 @@
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && isDrawerOpen()) closeDrawer();
         });
-
-        const refresh = document.getElementById('chat-refresh');
-        if (refresh) refresh.addEventListener('click', () => service.refreshUsers().catch(() => {}));
 
         const messagesBox = document.getElementById('chat-messages');
         if (messagesBox) {

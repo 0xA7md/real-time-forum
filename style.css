@@ -3539,6 +3539,9 @@ body.presence-open #app {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     letter-spacing: -0.02em;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 .chat-users {
