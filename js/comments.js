@@ -8,29 +8,6 @@
         return div.innerHTML;
     }
 
-    // With comments shown only in the modal, we no longer need to close other posts' comments.
-    function closeAllCommentsExcept(_postIdToKeep) {
-        return;
-    }
-
-    // Guard comment submission in guest mode
-    document.addEventListener('click', (e) => {
-        const btn = e.target && e.target.closest && e.target.closest('.comment-submit');
-        if (!btn) return;
-
-        if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
-            e.preventDefault();
-            e.stopPropagation();
-            const errorEl = document.getElementById('comments-error') || document.getElementById('login-error');
-            if (errorEl) {
-                errorEl.textContent = 'Guest mode: please login or register to comment.';
-            }
-            if (typeof window.navigate === 'function') {
-                window.navigate('/login', 'login-page');
-            }
-        }
-    }, true);
-
     window.ensureCommentsUI = function ensureCommentsUI(postDiv, postId) {
         let wrap = postDiv.querySelector('[data-comments-wrap]');
         if (wrap) return wrap;
@@ -252,19 +229,6 @@
     // Expose a direct loader for the modal
     window.loadCommentsForPost = async function loadCommentsForPostPublic(postDiv, postId, opts) {
         await loadCommentsForPost(postDiv, postId, opts);
-    }
-
-    window.toggleCommentsForPost = async function toggleCommentsForPost(postDiv, postId) {
-        // Kept for compatibility, but modal uses loadCommentsForPost directly.
-        closeAllCommentsExcept(postId);
-
-        const wrap = window.ensureCommentsUI(postDiv, postId);
-        const isOpen = wrap.style.display !== 'none';
-        wrap.style.display = isOpen ? 'none' : 'block';
-
-        if (!isOpen) {
-            await loadCommentsForPost(postDiv, postId);
-        }
     }
 
     window.getCommentsCountForPost = async function getCommentsCountForPost(postId) {

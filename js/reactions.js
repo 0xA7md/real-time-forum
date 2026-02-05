@@ -6,17 +6,6 @@
 
 let reactionsSocket;
 
-// Track current user's reactions for each post
-const userReactions = {}; // { postId: reaction (1, -1, or 0) }
-
-window.setUserReaction = function(postId, reaction) {
-    userReactions[postId] = reaction;
-}
-
-window.getUserReaction = function(postId) {
-    return userReactions[postId] || 0;
-}
-
 window.initReactionsSocket = function initReactionsSocket() {
     // Avoid double-connect
     if (reactionsSocket && (reactionsSocket.readyState === WebSocket.OPEN || reactionsSocket.readyState === WebSocket.CONNECTING)) {
@@ -47,20 +36,6 @@ window.initReactionsSocket = function initReactionsSocket() {
     return reactionsSocket;
 }
 
-// Guard reactions in guest mode
-document.addEventListener('click', (e) => {
-  const btn = e.target && e.target.closest && e.target.closest('[data-reaction-btn]');
-  if (!btn) return;
-
-  if (typeof window.isGuestMode === 'function' && window.isGuestMode()) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (typeof window.navigate === 'function') {
-      window.navigate('/login', 'login-page');
-    }
-  }
-}, true);
-
 window.attachReactionHandlers = function attachReactionHandlers(root = document) {
     root.querySelectorAll('[data-reaction-btn]').forEach((btn) => {
         if (btn.dataset.bound === '1') return;
@@ -72,11 +47,6 @@ window.attachReactionHandlers = function attachReactionHandlers(root = document)
             if (!postId || !reactionStr) return;
 
             const reaction = reactionStr === 'like' ? 1 : -1;
-
-            // Prevent toggling other users' reactions
-            if (window.getUserReaction(postId) === reaction) {
-                return;
-            }
 
             const res = await fetch('/api/react', {
                 method: 'POST',

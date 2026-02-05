@@ -37,13 +37,6 @@ function apiUrl(path) {
     return path.startsWith('http') ? path : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
-// Track which profile is currently displayed to route live presence updates.
-// (Profile page code updates this. Keeping it on window makes it accessible across files.)
-if (typeof window.__currentProfileUserId === 'undefined') {
-    window.__currentProfileUserId = null;
-}
-// FLAG: No internal references found; retained as possible public API for external modules.
-
 async function isAuthenticated() {
     try {
         const res = await fetch(apiUrl('/api/session'), { method: 'GET', credentials: 'include' });
@@ -147,9 +140,6 @@ function logout() {
 
 async function route() {
     const path = location.pathname.replace(/\/+$/, '') || '/';
-
-    // Clear presence target (kept for compatibility).
-    window.__currentProfileUserId = null;
 
     if (path === '/') {
         const ok = await isAuthenticated();
