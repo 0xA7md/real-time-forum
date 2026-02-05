@@ -272,9 +272,6 @@
 
     const sendMessage = async (content) => {
         if (!state.activeUser) throw new Error('No conversation selected');
-        if (/<[^>]*>/.test(content || '')) {
-            throw new Error('HTML tags are not allowed');
-        }
         const body = JSON.stringify({ userId: state.activeUser.userId, content });
         const res = await fetch(apiUrl('/api/dm/send'), {
             method: 'POST',
