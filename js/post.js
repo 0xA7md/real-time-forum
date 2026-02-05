@@ -24,12 +24,12 @@ window.renderNewPostPage = function renderNewPostPage() {
                         <div class="newpost-fields">
                             <div class="newpost-field">
                                 <label for="post-title" class="form-label">Title</label>
-                                <input type="text" id="post-title" class="form-input" placeholder="Post title" maxlength="120" required>
+                                <input type="text" id="post-title" class="form-input" placeholder="Post title" maxlength="50" required>
                             </div>
 
                             <div class="newpost-field">
                                 <label for="post-content" class="form-label">Content</label>
-                                <textarea id="post-content" class="form-input post-textarea" placeholder="Write your post..." rows="12" required></textarea>
+                                <textarea id="post-content" class="form-input post-textarea" placeholder="Write your post..." rows="12" maxlength="5000" required></textarea>
                             </div>
                         </div>
                     </section>
@@ -136,10 +136,22 @@ async function handleCreatePost(e) {
         titleEl?.focus?.();
         return;
     }
+    if (title.length > 50) {
+        if (errorElement) errorElement.textContent = 'Title must be 50 characters or less.';
+        setFieldError(titleEl, true);
+        titleEl?.focus?.();
+        return;
+    }
 
     // Required: content must contain something other than whitespace/newlines.
     if (!content || content.trim().length === 0) {
         if (errorElement) errorElement.textContent = 'The post is empty. Content is required.';
+        setFieldError(contentEl, true);
+        contentEl?.focus?.();
+        return;
+    }
+    if (content.length > 5000) {
+        if (errorElement) errorElement.textContent = 'Content must be 5000 characters or less.';
         setFieldError(contentEl, true);
         contentEl?.focus?.();
         return;

@@ -2354,6 +2354,9 @@ header::before {
     font-size: 18px;
     font-weight: 800;
     margin-bottom: 6px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
 }
 
 .post-info {

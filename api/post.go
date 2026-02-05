@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"real-time-forum/db"
 )
@@ -42,8 +43,16 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "title is required", http.StatusBadRequest)
 		return
 	}
+	if utf8.RuneCountInString(input.Title) > 50 {
+		http.Error(w, "title must be 50 characters or less", http.StatusBadRequest)
+		return
+	}
 	if strings.TrimSpace(input.Content) == "" {
 		http.Error(w, "the post is empty", http.StatusBadRequest)
+		return
+	}
+	if utf8.RuneCountInString(input.Content) > 5000 {
+		http.Error(w, "content must be 5000 characters or less", http.StatusBadRequest)
 		return
 	}
 

@@ -5,6 +5,7 @@ import (
 	"log"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 type Post struct {
@@ -47,8 +48,14 @@ func AddPost(userID int, title, content, category string) error {
 	if title == "" {
 		return errors.New("title is required")
 	}
+	if utf8.RuneCountInString(title) > 50 {
+		return errors.New("title must be 50 characters or less")
+	}
 	if strings.TrimSpace(content) == "" {
 		return errors.New("the post is empty")
+	}
+	if utf8.RuneCountInString(content) > 5000 {
+		return errors.New("content must be 5000 characters or less")
 	}
 	if _, ok := allowedPostCategories[category]; !ok {
 		return errors.New("invalid category")
