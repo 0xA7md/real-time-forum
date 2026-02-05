@@ -16,11 +16,11 @@ window.renderRegisterPage = function renderRegisterPage() {
                     <div class="form-row">
                         <div>
                             <label for="nickname" class="form-label">Nickname</label>
-                            <input type="text" id="nickname" class="form-input" placeholder="Your nickname" required>
+                            <input type="text" id="nickname" class="form-input" placeholder="Your nickname" minlength="1" maxlength="15" required>
                         </div>
                         <div>
                             <label for="age" class="form-label">Age</label>
-                            <input type="number" id="age" class="form-input" placeholder="Your age" required>
+                            <input type="number" id="age" class="form-input" placeholder="Your age" min="1" max="99" step="1" required>
                         </div>
                     </div>
 
@@ -31,7 +31,6 @@ window.renderRegisterPage = function renderRegisterPage() {
                                 <option value="">Select gender</option>
                                 <option value="male">Male</option>
                                 <option value="female">Female</option>
-                                <option value="other">Other</option>
                             </select>
                         </div>
                         <div>
@@ -54,12 +53,12 @@ window.renderRegisterPage = function renderRegisterPage() {
                     <div class="form-row">
                         <div>
                             <label for="password" class="form-label">Password</label>
-                            <input type="password" id="password" class="form-input" placeholder="Choose a strong password" required>
+                            <input type="password" id="password" class="form-input" placeholder="Choose a strong password" minlength="8" maxlength="128" required>
                         </div>
 
                         <div>
                             <label for="retypePassword" class="form-label">Retype Password</label>
-                            <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" required>
+                            <input type="password" id="retypePassword" class="form-input" placeholder="Retype your password" minlength="8" maxlength="128" required>
                         </div>
                     </div>
 
@@ -116,14 +115,29 @@ function initRegisterPage() {
             return;
         }
 
+        if (!/^[A-Za-z]+$/.test(nickname)) {
+            setError('Nickname must contain English letters only.');
+            return;
+        }
+
+        if (nickname.length < 1 || nickname.length > 15) {
+            setError('Nickname must be 1 to 15 characters long.');
+            return;
+        }
+
         if (password !== retypePassword) {
             setError('Passwords do not match.');
             return;
         }
 
         const age = Number(ageRaw);
-        if (!Number.isFinite(age) || age <= 0 || age > 130) {
-            setError('Please enter a valid age.');
+        if (!Number.isFinite(age) || !Number.isInteger(age) || age <= 0 || age > 99) {
+            setError('Age must be a valid number between 1 and 99.');
+            return;
+        }
+
+        if (gender !== 'male' && gender !== 'female') {
+            setError('Please select a valid gender.');
             return;
         }
 
@@ -132,8 +146,28 @@ function initRegisterPage() {
             return;
         }
 
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters long.');
+        if (!/^[A-Za-z]+$/.test(firstName)) {
+            setError('First name must contain English letters only.');
+            return;
+        }
+
+        if (!/^[A-Za-z]+$/.test(lastName)) {
+            setError('Last name must contain English letters only.');
+            return;
+        }
+
+        if (password.length < 8) {
+            setError('Password must be at least 8 characters long.');
+            return;
+        }
+
+        if (password.length > 128) {
+            setError('Password must be 128 characters or less.');
+            return;
+        }
+
+        if (/[\x00-\x1F\x7F]/.test(password)) {
+            setError('Password contains invalid control characters.');
             return;
         }
 

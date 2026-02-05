@@ -3,6 +3,7 @@ package db
 import (
 	"errors"
 	"log"
+	"strings"
 )
 
 type DMMessage struct {
@@ -25,8 +26,12 @@ func InsertDM(senderID, receiverID int, content string) (*DMMessage, error) {
 	if senderID <= 0 || receiverID <= 0 {
 		return nil, errors.New("invalid user")
 	}
+	content = strings.TrimSpace(content)
 	if content == "" {
 		return nil, errors.New("content required")
+	}
+	if strings.ContainsAny(content, "<>") {
+		return nil, errors.New("HTML tags are not allowed")
 	}
 
 	res, err := DB.Exec(`

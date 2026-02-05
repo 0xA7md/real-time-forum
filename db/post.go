@@ -44,6 +44,9 @@ func AddPost(userID int, title, content, category string) error {
 	title = strings.TrimSpace(title)
 	content = normalizePostContent(content)
 	category = strings.ToLower(strings.TrimSpace(category))
+	if strings.ContainsAny(title, "<>") || strings.ContainsAny(content, "<>") {
+		return errors.New("HTML tags are not allowed")
+	}
 
 	if title == "" {
 		return errors.New("title is required")

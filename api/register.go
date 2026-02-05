@@ -5,12 +5,25 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"net/mail"
 	"strings"
 	"unicode"
 	"unicode/utf8"
 
 	"real-time-forum/db"
 )
+
+func isEnglishLettersOnly(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if (r < 'A' || r > 'Z') && (r < 'a' || r > 'z') {
+			return false
+		}
+	}
+	return true
+}
 
 func Register(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -59,30 +72,53 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 1) No spaces/whitespace in password.
-	if strings.IndexFunc(input.Password, unicode.IsSpace) >= 0 {
-		http.Error(w, "Password must not contain spaces", http.StatusBadRequest)
+	// 1) Nickname must be English letters only, length 1..15.
+	if !isEnglishLettersOnly(input.Nickname) {
+		http.Error(w, "Nickname must contain English letters only", http.StatusBadRequest)
 		return
 	}
-	// 2) Password length >= 8.
+	nickLen := utf8.RuneCountInString(input.Nickname)
+	if nickLen < 1 || nickLen > 15 {
+		http.Error(w, "Nickname must be 1 to 15 characters long", http.StatusBadRequest)
+		return
+	}
+
+	// 2) Email format.
+	if _, err := mail.ParseAddress(input.Email); err != nil {
+		http.Error(w, "Invalid email format", http.StatusBadRequest)
+		return
+	}
+
+	// 3) Password length >= 8, <= 128, and no control characters.
 	if utf8.RuneCountInString(input.Password) < 8 {
 		http.Error(w, "Password must be at least 8 characters", http.StatusBadRequest)
 		return
 	}
-	// 3) Age 1..110.
-	if input.Age < 1 || input.Age > 110 {
-		http.Error(w, "Age must be between 1 and 110", http.StatusBadRequest)
+	if utf8.RuneCountInString(input.Password) > 128 {
+		http.Error(w, "Password must be 128 characters or less", http.StatusBadRequest)
 		return
 	}
-	// 7) Gender whitelist.
+	if strings.IndexFunc(input.Password, unicode.IsControl) >= 0 {
+		http.Error(w, "Password contains invalid control characters", http.StatusBadRequest)
+		return
+	}
+
+	// 4) Age 1..99.
+	if input.Age < 1 || input.Age > 99 {
+		http.Error(w, "Age must be between 1 and 99", http.StatusBadRequest)
+		return
+	}
+
+	// 5) Gender whitelist.
 	switch input.Gender {
-	case "male", "female", "other":
+	case "male", "female":
 		// ok
 	default:
 		http.Error(w, "Invalid gender", http.StatusBadRequest)
 		return
 	}
-	// 6) First/Last name letters only, max length 30.
+
+	// 6) First/Last name English letters only, max length 30.
 	if input.FirstName == "" || input.LastName == "" {
 		http.Error(w, "First name and last name are required", http.StatusBadRequest)
 		return
@@ -91,17 +127,13 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "First name and last name must be 30 letters or less", http.StatusBadRequest)
 		return
 	}
-	for _, r := range input.FirstName {
-		if !unicode.IsLetter(r) {
-			http.Error(w, "First name must contain letters only", http.StatusBadRequest)
-			return
-		}
+	if !isEnglishLettersOnly(input.FirstName) {
+		http.Error(w, "First name must contain English letters only", http.StatusBadRequest)
+		return
 	}
-	for _, r := range input.LastName {
-		if !unicode.IsLetter(r) {
-			http.Error(w, "Last name must contain letters only", http.StatusBadRequest)
-			return
-		}
+	if !isEnglishLettersOnly(input.LastName) {
+		http.Error(w, "Last name must contain English letters only", http.StatusBadRequest)
+		return
 	}
 
 	// 4) Duplicate username check.

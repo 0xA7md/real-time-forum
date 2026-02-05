@@ -136,6 +136,12 @@ async function handleCreatePost(e) {
         titleEl?.focus?.();
         return;
     }
+    if (/<[^>]*>/.test(title)) {
+        if (errorElement) errorElement.textContent = 'HTML tags are not allowed in the title.';
+        setFieldError(titleEl, true);
+        titleEl?.focus?.();
+        return;
+    }
     if (title.length > 50) {
         if (errorElement) errorElement.textContent = 'Title must be 50 characters or less.';
         setFieldError(titleEl, true);
@@ -146,6 +152,12 @@ async function handleCreatePost(e) {
     // Required: content must contain something other than whitespace/newlines.
     if (!content || content.trim().length === 0) {
         if (errorElement) errorElement.textContent = 'The post is empty. Content is required.';
+        setFieldError(contentEl, true);
+        contentEl?.focus?.();
+        return;
+    }
+    if (/<[^>]*>/.test(content)) {
+        if (errorElement) errorElement.textContent = 'HTML tags are not allowed in the content.';
         setFieldError(contentEl, true);
         contentEl?.focus?.();
         return;

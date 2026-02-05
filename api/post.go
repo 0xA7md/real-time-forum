@@ -39,6 +39,10 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 	// Quick guardrails (DB enforces these too).
 	input.Title = strings.TrimSpace(input.Title)
 	input.Category = strings.TrimSpace(input.Category)
+	if strings.ContainsAny(input.Title, "<>") || strings.ContainsAny(input.Content, "<>") {
+		http.Error(w, "HTML tags are not allowed", http.StatusBadRequest)
+		return
+	}
 	if input.Title == "" {
 		http.Error(w, "title is required", http.StatusBadRequest)
 		return

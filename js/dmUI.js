@@ -525,6 +525,10 @@
                 const input = document.getElementById('chat-input');
                 const content = (input?.value || '').trim();
                 if (!content) return;
+                if (/<[^>]*>/.test(content)) {
+                    if (err) err.textContent = 'HTML tags are not allowed.';
+                    return;
+                }
                 try {
                     await service.sendMessage(content);
                     if (input) input.value = '';

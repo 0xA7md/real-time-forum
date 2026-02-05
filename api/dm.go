@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"real-time-forum/db"
 )
@@ -82,10 +83,10 @@ func DMHistory(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]any{
-		"userId":    otherID,
-		"online":    liveUserOnline(otherID),
-		"messages":  msgs,
-		"hasMore":   len(msgs) == 10,
+		"userId":   otherID,
+		"online":   liveUserOnline(otherID),
+		"messages": msgs,
+		"hasMore":  len(msgs) == 10,
 		"nextBefore": func() int {
 			if len(msgs) == 0 {
 				return 0
@@ -113,8 +114,13 @@ func DMSend(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Bad request", http.StatusBadRequest)
 		return
 	}
+	in.Content = strings.TrimSpace(in.Content)
 	if in.UserID <= 0 || in.Content == "" {
 		http.Error(w, "userId and content are required", http.StatusBadRequest)
+		return
+	}
+	if strings.ContainsAny(in.Content, "<>") {
+		http.Error(w, "HTML tags are not allowed", http.StatusBadRequest)
 		return
 	}
 
